@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin | SPK Gunung Sulawesi Utara</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #f3faf5;
+            color: #28594d;
+        }
+
+        .dashboard {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .sambutan {
+            background: linear-gradient(135deg, #28594d, #78a995);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+        }
+
+        .sambutan h1 {
+            margin-top: 0;
+        }
+
+        .statistik {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #28594d12;
+        }
+
+        .stat-card p {
+            margin-bottom: 8px;
+        }
+
+        .angka {
+            font-size: 30px;
+            font-weight: bold;
+            color: #28594d;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px #28594d12;
+        }
+
+        .menu-card h2 {
+            margin-top: 0;
+            color: #28594d;
+        }
+
+        .menu-card p {
+            line-height: 1.7;
+            color: #62766b;
+        }
+
+        .menu-card a, .btn-dashboard {
+            display: inline-block;
+            background: #28594d;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font: inherit;
+            margin-top: 8px;
+        }
+
+        .menu-card a:hover, .btn-dashboard:hover {
+            background: #78a995;
+        }
+
+        .logout {
+            background: #a83e3e;
+        }
+
+        .logout:hover {
+            background: #842e2e;
+        }
+
+        .status-box {
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #e5f0e9;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .status-error {
+            background: #fde8e8;
+            color: #a32626;
+        }
+
+        .loading {
+            color: #62766b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media(max-width: 750px) {
+            .statistik {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 420px) {
+            .statistik {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">GUNUNG<span>SULUT</span></div>
+
+    <nav>
+        <a href="index.html">Lihat Website</a>
+        <a href="hasil.html">Hasil TOPSIS</a>
+        <button class="btn-dashboard logout" id="tombol-logout" type="button">
+            Logout
+        </button>
+    </nav>
+</header>
+
+<main class="dashboard">
+
+    <section class="sambutan">
+        <h1>Dashboard Administrator</h1>
+        <p>Selamat datang, <strong id="nama-admin">Admin</strong>!</p>
+        <p>
+            Kelola data gunung dan jalankan proses pengambilan
+            keputusan menggunakan metode AHP dan TOPSIS.
+        </p>
+    </section>
+
+    <div id="status" class="status-box loading">
+        Memeriksa akun administrator...
+    </div>
+
+    <h2>Statistik Website</h2>
+
+    <section class="statistik">
+
+        <div class="stat-card">
+            <p>Total Gunung</p>
+            <div class="angka" id="total-gunung">-</div>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Kriteria</p>
+            <div class="angka" id="total-kriteria">-</div>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Responden</p>
+            <div class="angka" id="total-responden">-</div>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Penilaian</p>
+            <div class="angka" id="total-penilaian">-</div>
+        </div>
+
+    </section>
+
+    <h2>Menu Pengelolaan Sistem</h2>
+
+    <section class="menu-grid">
+
+        <article class="menu-card">
+            <h2>🏔️ Kelola Data Gunung</h2>
+            <p>
+                Mengelola daftar alternatif gunung, menambah data,
+                mengubah informasi, dan mengatur status gunung.
+            </p>
+            <a href="kelola-gunung.html">Buka Kelola Gunung</a>
+        </article>
+
+        <article class="menu-card">
+            <h2>⚖️ Pengaturan AHP</h2>
+            <p>
+                Mengatur perbandingan berpasangan enam kriteria
+                untuk menentukan bobot prioritas.
+            </p>
+            <a href="ahp.html">Buka Pengaturan AHP</a>
+        </article>
+
+        <article class="menu-card">
+            <h2>📊 Hasil AHP</h2>
+            <p>
+                Melihat bobot kriteria dan nilai konsistensi
+                dari perhitungan Analytical Hierarchy Process.
+            </p>
+            <a href="ahp.html">Lihat Perhitungan AHP</a>
+        </article>
+
+        <article class="menu-card">
+            <h2>🧮 Perhitungan TOPSIS</h2>
+            <p>
+                Mengolah data penilaian dan bobot AHP untuk
+                menentukan nilai preferensi setiap gunung.
+            </p>
+            <a href="hasil.html">Buka Hasil TOPSIS</a>
+        </article>
+
+        <article class="menu-card">
+            <h2>📈 Hasil Perangkingan</h2>
+            <p>
+                Melihat urutan gunung terbaik berdasarkan
+                hasil perhitungan metode AHP-TOPSIS.
+            </p>
+            <a href="hasil.html">Lihat Perangkingan</a>
+        </article>
+
+        <article class="menu-card">
+            <h2>📝 Formulir Penilaian</h2>
+            <p>
+                Membuka formulir penilaian untuk responden
+                terhadap enam alternatif gunung.
+            </p>
+            <a href="penilaian.html">Buka Form Penilaian</a>
+        </article>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>
+        © 2026 SPK Gunung Sulawesi Utara |
+        Dashboard Administrator
+    </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+(async function() {
+    const status = document.getElementById("status");
+    const client = window.supabaseClient;
+
+    function tampilStatus(teks, error = false) {
+        status.textContent = teks;
+        status.className = error
+            ? "status-box status-error"
+            : "status-box";
+    }
+
+    function denganBatasWaktu(promise, nama) {
+        return Promise.race([
+            promise,
+            new Promise((_, reject) => {
+                setTimeout(() => {
+                    reject(new Error(nama + " melebihi 15 detik."));
+                }, 15000);
+            })
+        ]);
+    }
+
+    async function hitungJumlah(tabel) {
+        const hasil = await denganBatasWaktu(
+            client.from(tabel).select("*", {
+                count: "exact",
+                head: true
+            }),
+            "Mengambil statistik " + tabel
+        );
+
+        if (hasil.error) throw hasil.error;
+        return hasil.count ?? 0;
+    }
+
+    try {
+        if (!client) {
+            throw new Error("Koneksi Supabase tidak ditemukan.");
+        }
+
+        const hasilUser = await denganBatasWaktu(
+            client.auth.getUser(),
+            "Pemeriksaan akun"
+        );
+
+        if (hasilUser.error) throw hasilUser.error;
+
+        const user = hasilUser.data.user;
+
+        if (!user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const hasilProfil = await denganBatasWaktu(
+            client.from("admin_profiles")
+                .select("username")
+                .eq("user_id", user.id)
+                .maybeSingle(),
+            "Pemeriksaan profil admin"
+        );
+
+        if (hasilProfil.error) throw hasilProfil.error;
+
+        if (!hasilProfil.data) {
+            await client.auth.signOut();
+            window.location.href = "login.html";
+            return;
+        }
+
+        document.getElementById("nama-admin").textContent =
+            hasilProfil.data.username || user.email || "Admin";
+
+        tampilStatus("Login administrator berhasil. Memuat statistik...");
+
+        const tabel = [
+            ["gunung", "total-gunung"],
+            ["kriteria", "total-kriteria"],
+            ["responden", "total-responden"],
+            ["penilaian", "total-penilaian"]
+        ];
+
+        const jumlah = await Promise.all(
+            tabel.map(item => hitungJumlah(item[0]))
+        );
+
+        tabel.forEach((item, index) => {
+            document.getElementById(item[1]).textContent =
+                jumlah[index].toLocaleString("id-ID");
+        });
+
+        tampilStatus("Dashboard berhasil dimuat.");
+
+    } catch (error) {
+        tampilStatus("Gagal memuat dashboard: " + error.message, true);
+    }
+
+    document.getElementById("tombol-logout")
+        .addEventListener("click", async function() {
+            if (!confirm("Yakin ingin logout?")) return;
+
+            this.disabled = true;
+
+            try {
+                const hasil = await client.auth.signOut();
+                if (hasil.error) throw hasil.error;
+                window.location.href = "login.html";
+            } catch (error) {
+                tampilStatus("Logout gagal: " + error.message, true);
+                this.disabled = false;
+            }
+        });
+})();
+</script>
+
+</body>
+</html>
