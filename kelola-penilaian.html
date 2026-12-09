@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Penilaian - Gunung Sulawesi Utara</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <style>
+        :root {
+            --blue: #83b9c5;
+            --green: #78a995;
+            --forest: #28594d;
+            --cream: #f3faf5;
+            --white: #ffffff;
+            --text: #304d43;
+            --danger: #c75b5b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--forest);
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            font-size: 21px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,.15);
+            padding: 10px 16px;
+            border-radius: 9px;
+        }
+
+        main {
+            width: 92%;
+            max-width: 1150px;
+            margin: 35px auto;
+        }
+
+        .judul {
+            margin-bottom: 22px;
+        }
+
+        .judul h1 {
+            color: var(--forest);
+            margin-bottom: 8px;
+        }
+
+        .judul p {
+            color: #668078;
+            line-height: 1.6;
+        }
+
+        .statistik {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(40,89,77,.07);
+            border-left: 5px solid var(--green);
+        }
+
+        .stat-card span {
+            color: #71877f;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            color: var(--forest);
+            margin-top: 9px;
+            font-size: 28px;
+        }
+
+        .panel {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(40,89,77,.07);
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            color: var(--forest);
+            margin-bottom: 18px;
+        }
+
+        .status {
+            padding: 13px;
+            border-radius: 9px;
+            background: #edf6f1;
+            color: var(--forest);
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .status.error {
+            background: #fff0f0;
+            color: #a53c3c;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e8efeb;
+        }
+
+        th {
+            background: #edf6f1;
+            color: var(--forest);
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 9px 13px;
+            font-weight: bold;
+            margin: 2px;
+        }
+
+        .btn-detail {
+            background: var(--blue);
+            color: #173d40;
+        }
+
+        .btn-delete {
+            background: #f8dddd;
+            color: #a53c3c;
+        }
+
+        .btn-back {
+            display: inline-block;
+            text-decoration: none;
+            color: white;
+            background: var(--forest);
+            padding: 11px 17px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .kosong {
+            text-align: center;
+            padding: 25px;
+            color: #71877f;
+        }
+
+        .detail-info {
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+
+        .detail-info strong {
+            color: var(--forest);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #71877f;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            main {
+                width: 94%;
+                margin-top: 25px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>GUNUNG<span style="color:#a8d9c2">SULUT</span></h2>
+    <a href="dashboard-admin.html">Kembali ke Dashboard</a>
+</header>
+
+<main>
+
+    <a href="dashboard-admin.html" class="btn-back">
+        ← Dashboard Admin
+    </a>
+
+    <section class="judul">
+        <h1>Kelola Data Penilaian</h1>
+        <p>
+            Halaman untuk melihat data responden dan hasil penilaian
+            terhadap enam gunung di Sulawesi Utara.
+        </p>
+    </section>
+
+    <section class="statistik">
+        <div class="stat-card">
+            <span>Total Responden</span>
+            <h2 id="totalResponden">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Total Data Penilaian</span>
+            <h2 id="totalPenilaian">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Gunung Terdaftar</span>
+            <h2 id="totalGunung">0</h2>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Daftar Responden</h2>
+
+        <div id="pesan" class="status">
+            Memuat data responden...
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Responden</th>
+                        <th>Jumlah Penilaian</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelResponden">
+                    <tr>
+                        <td colspan="4" class="kosong">
+                            Memuat data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel hidden" id="panelDetail">
+        <h2>Detail Penilaian Responden</h2>
+
+        <div id="informasiResponden" class="detail-info"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Gunung</th>
+                        <th>Kriteria</th>
+                        <th>Nilai</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelDetail"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Sistem Pendukung Keputusan Pemilihan Gunung Terbaik
+    di Sulawesi Utara
+</footer>
+
+<script>
+    const supabaseClient = window.supabaseClient;
+
+    let dataResponden = [];
+    let dataPenilaian = [];
+    let dataGunung = [];
+    let dataKriteria = [];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    function tampilkanPesan(teks, error = false) {
+        const elemen = document.getElementById("pesan");
+        elemen.textContent = teks;
+        elemen.className = error ? "status error" : "status";
+    }
+
+    function ambilNamaResponden(data) {
+        return data.nama_responden ??
+               data.nama ??
+               data.nama_lengkap ??
+               data.username ??
+               "Responden";
+    }
+
+    async function periksaAdmin() {
+        const { data: authData, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.href = "login.html";
+            return false;
+        }
+
+        const { data: admin, error } = await supabaseClient
+            .from("admin_profiles")
+            .select("user_id, username")
+            .eq("user_id", authData.user.id)
+            .maybeSingle();
+
+        if (error || !admin) {
+            alert("Akses ditolak. Halaman ini hanya untuk admin.");
+            window.location.href = "index.html";
+            return false;
+        }
+
+        return true;
+    }
+
+    async function muatData() {
+        tampilkanPesan("Memuat data responden...");
+
+        const [
+            hasilResponden,
+            hasilPenilaian,
+            hasilGunung,
+            hasilKriteria
+        ] = await Promise.all([
+            supabaseClient.from("responden").select("*"),
+            supabaseClient.from("penilaian").select("*"),
+            supabaseClient.from("gunung").select("*"),
+            supabaseClient.from("kriteria").select("*")
+        ]);
+
+        if (hasilResponden.error) {
+            throw new Error(
+                "Gagal mengambil data responden: " +
+                hasilResponden.error.message
+            );
+        }
+
+        if (hasilPenilaian.error) {
+            throw new Error(
+                "Gagal mengambil data penilaian: " +
+                hasilPenilaian.error.message
+            );
+        }
+
+        if (hasilGunung.error) {
+            throw new Error(
+                "Gagal mengambil data gunung: " +
+                hasilGunung.error.message
+            );
+        }
+
+        if (hasilKriteria.error) {
+            throw new Error(
+                "Gagal mengambil data kriteria: " +
+                hasilKriteria.error.message
+            );
+        }
+
+        dataResponden = hasilResponden.data || [];
+        dataPenilaian = hasilPenilaian.data || [];
+        dataGunung = hasilGunung.data || [];
+        dataKriteria = hasilKriteria.data || [];
+
+        document.getElementById("totalResponden").textContent =
+            dataResponden.length;
+
+        document.getElementById("totalPenilaian").textContent =
+            dataPenilaian.length;
+
+        document.getElementById("totalGunung").textContent =
+            dataGunung.length;
+
+        tampilkanResponden();
+    }
+
+    function tampilkanResponden() {
+        const tbody = document.getElementById("tabelResponden");
+
+        if (dataResponden.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="kosong">
+                        Belum ada responden.
+                    </td>
+                </tr>
+            `;
+
+            tampilkanPesan("Belum ada data responden.");
+            return;
+        }
+
+        tbody.innerHTML = "";
+
+        dataResponden.forEach((responden, index) => {
+            const jumlah = dataPenilaian.filter(
+                item => Number(item.id_responden) ===
+                        Number(responden.id_responden)
+            ).length;
+
+            const tr = document.createElement("tr");
+
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${escapeHTML(ambilNamaResponden(responden))}</td>
+                <td>${jumlah} data</td>
+                <td>
+                    <button class="btn-detail"
+                        onclick="lihatDetail(${Number(responden.id_responden)})">
+                        Detail
+                    </button>
+
+                    <button class="btn-delete"
+                        onclick="hapusResponden(${Number(responden.id_responden)})">
+                        Hapus
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+
+        tampilkanPesan(
+            "Data responden berhasil dimuat. Total " +
+            dataResponden.length + " responden."
+        );
+    }
+
+    function lihatDetail(idResponden) {
+        const responden = dataResponden.find(
+            item => Number(item.id_responden) === Number(idResponden)
+        );
+
+        if (!responden) {
+            alert("Data responden tidak ditemukan.");
+            return;
+        }
+
+        const penilaianResponden = dataPenilaian.filter(
+            item => Number(item.id_responden) === Number(idResponden)
+        );
+
+        document.getElementById("informasiResponden").innerHTML = `
+            <strong>Nama Responden:</strong>
+            ${escapeHTML(ambilNamaResponden(responden))}
+            <br>
+            <strong>Jumlah Penilaian:</strong>
+            ${penilaianResponden.length} data
+        `;
+
+        const tbody = document.getElementById("tabelDetail");
+        tbody.innerHTML = "";
+
+        if (penilaianResponden.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="3" class="kosong">
+                        Responden ini belum memiliki penilaian.
+                    </td>
+                </tr>
+            `;
+        } else {
+            penilaianResponden.forEach(item => {
+                const gunung = dataGunung.find(
+                    g => Number(g.id_gunung) === Number(item.id_gunung)
+                );
+
+                const kriteria = dataKriteria.find(
+                    k => Number(k.id_kriteria) === Number(item.id_kriteria)
+                );
+
+                const tr = document.createElement("tr");
+
+                tr.innerHTML = `
+                    <td>${escapeHTML(
+                        gunung ? gunung.nama_gunung : "Gunung tidak ditemukan"
+                    )}</td>
+
+                    <td>${escapeHTML(
+                        kriteria ? kriteria.nama_kriteria : "Kriteria tidak ditemukan"
+                    )}</td>
+
+                    <td>${escapeHTML(item.nilai)}</td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        const panel = document.getElementById("panelDetail");
+        panel.classList.remove("hidden");
+
+        panel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    async function hapusResponden(idResponden) {
+        const responden = dataResponden.find(
+            item => Number(item.id_responden) === Number(idResponden)
+        );
+
+        if (!responden) {
+            alert("Responden tidak ditemukan.");
+            return;
+        }
+
+        const nama = ambilNamaResponden(responden);
+
+        const yakin = confirm(
+            "Apakah Anda yakin ingin menghapus responden " + nama +
+            " beserta seluruh data penilaiannya? Tindakan ini tidak dapat dibatalkan."
+        );
+
+        if (!yakin) return;
+
+        tampilkanPesan("Sedang menghapus data responden...");
+
+        const { error: errorPenilaian } = await supabaseClient
+            .from("penilaian")
+            .delete()
+            .eq("id_responden", idResponden);
+
+        if (errorPenilaian) {
+            tampilkanPesan(
+                "Gagal menghapus penilaian: " + errorPenilaian.message,
+                true
+            );
+            return;
+        }
+
+        const { error: errorResponden } = await supabaseClient
+            .from("responden")
+            .delete()
+            .eq("id_responden", idResponden);
+
+        if (errorResponden) {
+            tampilkanPesan(
+                "Penilaian sudah dihapus, tetapi data responden gagal dihapus: " +
+                errorResponden.message,
+                true
+            );
+
+            await muatData();
+            return;
+        }
+
+        document.getElementById("panelDetail").classList.add("hidden");
+
+        alert("Data responden dan penilaiannya berhasil dihapus.");
+
+        await muatData();
+    }
+
+    async function mulai() {
+        try {
+            if (!supabaseClient) {
+                throw new Error("Konfigurasi Supabase tidak ditemukan.");
+            }
+
+            const bolehMasuk = await periksaAdmin();
+
+            if (!bolehMasuk) return;
+
+            await muatData();
+
+        } catch (error) {
+            console.error(error);
+            tampilkanPesan(error.message, true);
+        }
+    }
+
+    mulai();
+</script>
+
+</body>
+</html>
