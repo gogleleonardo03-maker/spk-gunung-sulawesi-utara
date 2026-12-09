@@ -1,0 +1,657 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil TOPSIS - SPK Gunung Sulawesi Utara</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --blue: #83b9c5;
+            --green: #78a995;
+            --forest: #28594d;
+            --cream: #f3faf5;
+            --dark: #24483f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        header {
+            background: white;
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(40,89,77,.08);
+        }
+
+        .logo {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--forest);
+        }
+
+        .logo span {
+            color: var(--blue);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--forest);
+            font-weight: 700;
+            margin-left: 20px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .heading h1 {
+            font-family: 'Quicksand', sans-serif;
+            color: var(--forest);
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #668078;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(40,89,77,.07);
+        }
+
+        .panel h2 {
+            font-family: 'Quicksand', sans-serif;
+            color: var(--forest);
+            margin-bottom: 20px;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: #e6f2f5;
+            color: var(--forest);
+        }
+
+        .status.error {
+            background: #fde8e8;
+            color: #9b2929;
+        }
+
+        .winner {
+            background: linear-gradient(135deg, #e1f1e8, #e6f2f5);
+            text-align: center;
+            border-radius: 18px;
+            padding: 30px 20px;
+            margin-bottom: 25px;
+        }
+
+        .winner .medal {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+
+        .winner h2 {
+            color: var(--forest);
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .winner .score {
+            font-size: 30px;
+            font-weight: 800;
+            color: #4c9076;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5eee9;
+        }
+
+        th {
+            background: #e8f3ed;
+            color: var(--forest);
+        }
+
+        tbody tr:hover {
+            background: #f5faf7;
+        }
+
+        .rank {
+            font-weight: 800;
+            color: var(--forest);
+        }
+
+        .score-value {
+            font-weight: 800;
+            color: #4c9076;
+        }
+
+        .chart-item {
+            margin-bottom: 20px;
+        }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+
+        .bar-background {
+            height: 15px;
+            background: #e8f0eb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            border-radius: 20px;
+        }
+
+        .explanation {
+            color: #668078;
+            line-height: 1.8;
+        }
+
+        .refresh {
+            display: block;
+            margin: 25px auto 0;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            background: var(--forest);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .refresh:hover {
+            background: var(--green);
+        }
+
+        footer {
+            background: var(--forest);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            nav a {
+                margin: 0 8px;
+                font-size: 14px;
+            }
+
+            .heading h1 {
+                font-size: 27px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" style="text-decoration:none">
+        <div class="logo">GUNUNG<span>SULUT</span></div>
+    </a>
+
+    <nav>
+        <a href="index.html">Beranda</a>
+        <a href="penilaian.html">Penilaian</a>
+    </nav>
+</header>
+
+<main>
+    <div class="heading">
+        <h1>Hasil Perangkingan Gunung</h1>
+        <p>
+            Perhitungan Sistem Pendukung Keputusan menggunakan
+            metode AHP dan TOPSIS.
+        </p>
+    </div>
+
+    <div id="status" class="status">
+        Mengambil data dan menghitung TOPSIS...
+    </div>
+
+    <div id="hasil-utama"></div>
+
+    <section class="panel">
+        <h2>Hasil Perangkingan</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Peringkat</th>
+                        <th>Nama Gunung</th>
+                        <th>Nilai Preferensi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-hasil">
+                    <tr>
+                        <td colspan="3">Menghitung...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Grafik Nilai Preferensi</h2>
+        <div id="grafik"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Penjelasan Hasil</h2>
+        <div id="penjelasan" class="explanation">
+            Menunggu hasil perhitungan...
+        </div>
+    </section>
+
+    <button class="refresh" onclick="hitungTOPSIS()">
+        Hitung Ulang TOPSIS
+    </button>
+</main>
+
+<footer>
+    <p><strong>SPK Gunung Sulawesi Utara</strong></p>
+    <p>Metode Analytical Hierarchy Process dan TOPSIS</p>
+    <p>© 2026 SPK Gunung Sulawesi Utara</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+const statusElement = document.getElementById("status");
+
+function tampilkanError(pesan) {
+    statusElement.className = "status error";
+    statusElement.textContent = pesan;
+}
+
+function formatAngka(nilai) {
+    return Number(nilai).toFixed(6);
+}
+
+async function ambilSemuaData(tabel, kolom) {
+    const { data, error } = await window.supabaseClient
+        .from(tabel)
+        .select(kolom);
+
+    if (error) throw error;
+
+    return data || [];
+}
+
+async function hitungTOPSIS() {
+    statusElement.className = "status";
+    statusElement.textContent = "Mengambil data dan menghitung TOPSIS...";
+
+    document.getElementById("hasil-utama").innerHTML = "";
+
+    try {
+        const [gunung, kriteria, bobot, penilaian] = await Promise.all([
+            ambilSemuaData(
+                "gunung",
+                "id_gunung, nama_gunung, status_aktif"
+            ),
+
+            ambilSemuaData(
+                "kriteria",
+                "id_kriteria, kode_kriteria, nama_kriteria, jenis"
+            ),
+
+            ambilSemuaData(
+                "bobot_ahp",
+                "id_kriteria, bobot"
+            ),
+
+            ambilSemuaData(
+                "penilaian",
+                "id_gunung, id_kriteria, nilai"
+            )
+        ]);
+
+        const alternatif = gunung.filter(g => g.status_aktif === true);
+
+        if (!alternatif.length || !kriteria.length) {
+            throw new Error("Data gunung atau kriteria belum tersedia.");
+        }
+
+        if (bobot.length !== kriteria.length) {
+            throw new Error("Bobot AHP belum lengkap. Periksa tabel bobot_ahp.");
+        }
+
+        if (!penilaian.length) {
+            throw new Error("Belum ada data penilaian responden.");
+        }
+
+        const daftarBobot = {};
+
+        bobot.forEach(item => {
+            daftarBobot[item.id_kriteria] = Number(item.bobot);
+        });
+
+        const totalBobot = kriteria.reduce(
+            (total, item) => total + daftarBobot[item.id_kriteria],
+            0
+        );
+
+        if (kriteria.some(k =>
+            !Number.isFinite(daftarBobot[k.id_kriteria]) ||
+            daftarBobot[k.id_kriteria] < 0
+        ) || totalBobot <= 0) {
+            throw new Error("Bobot AHP tidak valid.");
+        }
+
+        // 1. Menghitung rata-rata penilaian setiap gunung
+        // berdasarkan seluruh responden.
+        const matriks = {};
+
+        alternatif.forEach(g => {
+            matriks[g.id_gunung] = {};
+
+            kriteria.forEach(k => {
+                matriks[g.id_gunung][k.id_kriteria] = {
+                    total: 0,
+                    jumlah: 0
+                };
+            });
+        });
+
+        penilaian.forEach(p => {
+            if (
+                matriks[p.id_gunung] &&
+                matriks[p.id_gunung][p.id_kriteria] &&
+                Number.isFinite(Number(p.nilai))
+            ) {
+                const cell = matriks[p.id_gunung][p.id_kriteria];
+                cell.total += Number(p.nilai);
+                cell.jumlah++;
+            }
+        });
+
+        const nilaiRataRata = {};
+
+        alternatif.forEach(g => {
+            nilaiRataRata[g.id_gunung] = {};
+
+            kriteria.forEach(k => {
+                const cell = matriks[g.id_gunung][k.id_kriteria];
+
+                if (cell.jumlah === 0) {
+                    throw new Error(
+                        "Penilaian belum lengkap untuk " +
+                        g.nama_gunung + " - " + k.nama_kriteria
+                    );
+                }
+
+                nilaiRataRata[g.id_gunung][k.id_kriteria] =
+                    cell.total / cell.jumlah;
+            });
+        });
+
+        // 2. Normalisasi matriks keputusan
+        const normalisasi = {};
+
+        kriteria.forEach(k => {
+            let jumlahKuadrat = 0;
+
+            alternatif.forEach(g => {
+                const nilai = nilaiRataRata[g.id_gunung][k.id_kriteria];
+                jumlahKuadrat += nilai * nilai;
+            });
+
+            const penyebut = Math.sqrt(jumlahKuadrat);
+
+            if (penyebut === 0) {
+                throw new Error(
+                    "Nilai kriteria " + k.nama_kriteria + " tidak valid."
+                );
+            }
+
+            alternatif.forEach(g => {
+                if (!normalisasi[g.id_gunung]) {
+                    normalisasi[g.id_gunung] = {};
+                }
+
+                normalisasi[g.id_gunung][k.id_kriteria] =
+                    nilaiRataRata[g.id_gunung][k.id_kriteria] / penyebut;
+            });
+        });
+
+        // 3. Matriks normalisasi terbobot
+        const terbobot = {};
+
+        alternatif.forEach(g => {
+            terbobot[g.id_gunung] = {};
+
+            kriteria.forEach(k => {
+                terbobot[g.id_gunung][k.id_kriteria] =
+                    normalisasi[g.id_gunung][k.id_kriteria] *
+                    daftarBobot[k.id_kriteria];
+            });
+        });
+
+        // 4. Solusi ideal positif dan negatif
+        const idealPositif = {};
+        const idealNegatif = {};
+
+        kriteria.forEach(k => {
+            const semuaNilai = alternatif.map(
+                g => terbobot[g.id_gunung][k.id_kriteria]
+            );
+
+            if (k.jenis === "cost") {
+                idealPositif[k.id_kriteria] = Math.min(...semuaNilai);
+                idealNegatif[k.id_kriteria] = Math.max(...semuaNilai);
+            } else {
+                idealPositif[k.id_kriteria] = Math.max(...semuaNilai);
+                idealNegatif[k.id_kriteria] = Math.min(...semuaNilai);
+            }
+        });
+
+        // 5. Jarak solusi ideal positif dan negatif
+        const hasil = alternatif.map(g => {
+            let jumlahPositif = 0;
+            let jumlahNegatif = 0;
+
+            kriteria.forEach(k => {
+                const nilai = terbobot[g.id_gunung][k.id_kriteria];
+
+                jumlahPositif += Math.pow(
+                    nilai - idealPositif[k.id_kriteria],
+                    2
+                );
+
+                jumlahNegatif += Math.pow(
+                    nilai - idealNegatif[k.id_kriteria],
+                    2
+                );
+            });
+
+            const jarakPositif = Math.sqrt(jumlahPositif);
+            const jarakNegatif = Math.sqrt(jumlahNegatif);
+            const penyebut = jarakPositif + jarakNegatif;
+
+            if (penyebut === 0) {
+                throw new Error(
+                    "Nilai preferensi tidak dapat dihitung untuk " +
+                    g.nama_gunung
+                );
+            }
+
+            return {
+                id_gunung: g.id_gunung,
+                nama_gunung: g.nama_gunung,
+                jarakPositif,
+                jarakNegatif,
+                nilaiPreferensi: jarakNegatif / penyebut
+            };
+        });
+
+        // 6. Mengurutkan hasil dari nilai terbesar
+        hasil.sort(
+            (a, b) => b.nilaiPreferensi - a.nilaiPreferensi
+        );
+
+        tampilkanHasil(hasil, penilaian.length);
+
+        statusElement.textContent =
+            "Perhitungan TOPSIS berhasil. Data penilaian yang dibaca: " +
+            penilaian.length + " baris.";
+
+    } catch (error) {
+        tampilkanError("Perhitungan gagal: " + error.message);
+        document.getElementById("tabel-hasil").innerHTML = "";
+    }
+}
+
+function tampilkanHasil(hasil, totalData) {
+    const pemenang = hasil[0];
+
+    document.getElementById("hasil-utama").innerHTML = `
+        <div class="winner">
+            <div class="medal">🏆</div>
+            <p>Gunung dengan nilai preferensi tertinggi</p>
+            <h2>${amanHTML(pemenang.nama_gunung)}</h2>
+            <div class="score">${formatAngka(pemenang.nilaiPreferensi)}</div>
+            <p>Peringkat 1 - Terbaik berdasarkan perhitungan TOPSIS</p>
+        </div>
+    `;
+
+    const tabel = document.getElementById("tabel-hasil");
+    tabel.innerHTML = "";
+
+    hasil.forEach((item, index) => {
+        const baris = document.createElement("tr");
+
+        const peringkat = document.createElement("td");
+        peringkat.className = "rank";
+        peringkat.textContent = index + 1;
+
+        const nama = document.createElement("td");
+        nama.textContent = item.nama_gunung;
+
+        const nilai = document.createElement("td");
+        nilai.className = "score-value";
+        nilai.textContent = formatAngka(item.nilaiPreferensi);
+
+        baris.append(peringkat, nama, nilai);
+        tabel.appendChild(baris);
+    });
+
+    const grafik = document.getElementById("grafik");
+    grafik.innerHTML = "";
+
+    hasil.forEach((item, index) => {
+        const pembungkus = document.createElement("div");
+        pembungkus.className = "chart-item";
+
+        const label = document.createElement("div");
+        label.className = "chart-label";
+
+        const nama = document.createElement("span");
+        nama.textContent = (index + 1) + ". " + item.nama_gunung;
+
+        const nilai = document.createElement("span");
+        nilai.textContent = formatAngka(item.nilaiPreferensi);
+
+        const latar = document.createElement("div");
+        latar.className = "bar-background";
+
+        const batang = document.createElement("div");
+        batang.className = "bar";
+        batang.style.width =
+            Math.max(0, Math.min(100, item.nilaiPreferensi * 100)) + "%";
+
+        label.append(nama, nilai);
+        latar.appendChild(batang);
+        pembungkus.append(label, latar);
+        grafik.appendChild(pembungkus);
+    });
+
+    document.getElementById("penjelasan").textContent =
+        "Berdasarkan " + totalData +
+        " baris data penilaian yang tersedia, " +
+        pemenang.nama_gunung +
+        " memperoleh nilai preferensi tertinggi sebesar " +
+        formatAngka(pemenang.nilaiPreferensi) +
+        ". Nilai preferensi yang semakin mendekati 1 menunjukkan " +
+        "alternatif yang semakin dekat dengan solusi ideal positif " +
+        "dan semakin jauh dari solusi ideal negatif.";
+}
+
+function amanHTML(teks) {
+    return String(teks).replace(/[&<>"']/g, karakter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[karakter]);
+}
+
+hitungTOPSIS();
+</script>
+
+</body>
+</html>
