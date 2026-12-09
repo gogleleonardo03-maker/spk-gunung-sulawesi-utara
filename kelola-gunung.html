@@ -9,11 +9,13 @@
 
     <style>
         body { background: #f3faf5; }
+
         .kelola-container {
             max-width: 1100px;
             margin: 40px auto;
             padding: 20px;
         }
+
         .panel {
             background: white;
             padding: 25px;
@@ -21,13 +23,20 @@
             margin-bottom: 25px;
             box-shadow: 0 4px 18px #28594d12;
         }
-        .panel h2 { color: #28594d; margin-top: 0; }
+
+        .panel h2 {
+            color: #28594d;
+            margin-top: 0;
+        }
+
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 15px;
         }
-        .form-grid input, .form-grid textarea {
+
+        .form-grid input,
+        .form-grid textarea {
             width: 100%;
             box-sizing: border-box;
             padding: 12px;
@@ -35,11 +44,16 @@
             border-radius: 8px;
             font: inherit;
         }
+
         .form-grid textarea {
             grid-column: 1 / -1;
             min-height: 90px;
         }
-        .form-grid .full { grid-column: 1 / -1; }
+
+        .form-grid .full {
+            grid-column: 1 / -1;
+        }
+
         .btn-kelola {
             border: 0;
             border-radius: 8px;
@@ -49,9 +63,16 @@
             background: #28594d;
             margin: 3px;
         }
+
+        .btn-kelola:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
         .btn-batal { background: #777; }
         .btn-hapus { background: #b94040; }
         .btn-status { background: #547f69; }
+
         .pesan {
             padding: 13px;
             border-radius: 8px;
@@ -60,33 +81,59 @@
             color: #28594d;
             overflow-wrap: anywhere;
         }
+
         .pesan.error {
             background: #fde8e8;
             color: #a32626;
         }
-        .tabel-wrapper { overflow-x: auto; }
+
+        .tabel-wrapper {
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
             background: white;
         }
+
         th, td {
             padding: 13px;
             border-bottom: 1px solid #e1e9e3;
             text-align: left;
         }
-        th { background: #e5f0e9; color: #28594d; }
+
+        th {
+            background: #e5f0e9;
+            color: #28594d;
+        }
+
         .foto-mini {
-            width: 65px;
-            height: 48px;
+            width: 85px;
+            height: 60px;
             object-fit: cover;
             border-radius: 7px;
         }
-        .status-aktif { color: #21834b; font-weight: bold; }
-        .status-nonaktif { color: #b94040; font-weight: bold; }
+
+        .status-aktif {
+            color: #21834b;
+            font-weight: bold;
+        }
+
+        .status-nonaktif {
+            color: #b94040;
+            font-weight: bold;
+        }
+
         @media(max-width:650px) {
-            .form-grid { grid-template-columns: 1fr; }
-            .form-grid textarea, .form-grid .full { grid-column: auto; }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid textarea,
+            .form-grid .full {
+                grid-column: auto;
+            }
         }
     </style>
 </head>
@@ -122,7 +169,7 @@
                     placeholder="Lokasi" required>
 
                 <input id="foto" type="text"
-                    placeholder="Nama file foto, contoh: klabat.jpg">
+                    placeholder="Nama file foto, contoh: klabat.jpeg">
 
                 <textarea id="deskripsi"
                     placeholder="Deskripsi gunung"></textarea>
@@ -131,6 +178,7 @@
                     <button class="btn-kelola" id="tombol-simpan" type="submit">
                         Simpan Data
                     </button>
+
                     <button class="btn-kelola btn-batal" id="tombol-batal"
                         type="button" hidden>
                         Batal Edit
@@ -142,6 +190,7 @@
 
     <section class="panel">
         <h2>Daftar Gunung</h2>
+
         <div class="tabel-wrapper">
             <table>
                 <thead>
@@ -154,6 +203,7 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
+
                 <tbody id="daftar-gunung">
                     <tr>
                         <td colspan="6">Memuat data...</td>
@@ -192,13 +242,25 @@
         ]);
     }
 
+    // Mengambil nama file foto dan memastikan ekstensi JPEG.
+    function alamatFoto(foto) {
+        if (!foto) return "";
+
+        const namaFile = foto.trim().split("/").pop();
+
+        return namaFile.replace(/\.jpg$/i, ".jpeg");
+    }
+
     function tampilError(teks) {
         tampilPesan(teks, true);
         daftar.innerHTML = "";
+
         const row = document.createElement("tr");
         const cell = document.createElement("td");
+
         cell.colSpan = 6;
         cell.textContent = teks;
+
         row.appendChild(cell);
         daftar.appendChild(row);
     }
@@ -212,6 +274,7 @@
         if (hasil.error) throw hasil.error;
 
         const user = hasil.data.user;
+
         if (!user) {
             throw new Error("Sesi admin tidak ditemukan. Silakan login kembali.");
         }
@@ -244,8 +307,12 @@
         if (hasil.error) throw hasil.error;
 
         dataGunung = hasil.data || [];
+
         tampilkanGunung();
-        tampilPesan("Data gunung berhasil dimuat. Total: " + dataGunung.length);
+
+        tampilPesan(
+            "Data gunung berhasil dimuat. Total: " + dataGunung.length
+        );
     }
 
     function tampilkanGunung() {
@@ -254,8 +321,10 @@
         if (dataGunung.length === 0) {
             const row = document.createElement("tr");
             const cell = document.createElement("td");
+
             cell.colSpan = 6;
             cell.textContent = "Belum ada data gunung.";
+
             row.appendChild(cell);
             daftar.appendChild(row);
             return;
@@ -268,20 +337,26 @@
             nomor.textContent = index + 1;
             row.appendChild(nomor);
 
+            // Menampilkan foto dari folder utama repository.
             const fotoCell = document.createElement("td");
+
             if (gunung.foto) {
                 const img = document.createElement("img");
-                img.src = "images/gunung/" + gunung.foto;
+
+                img.src = alamatFoto(gunung.foto);
                 img.alt = gunung.nama_gunung || "Foto gunung";
                 img.className = "foto-mini";
+
                 img.onerror = () => {
                     img.alt = "Foto tidak tersedia";
                     img.removeAttribute("src");
                 };
+
                 fotoCell.appendChild(img);
             } else {
                 fotoCell.textContent = "Tidak ada foto";
             }
+
             row.appendChild(fotoCell);
 
             const nama = document.createElement("td");
@@ -293,9 +368,15 @@
             row.appendChild(lokasi);
 
             const statusCell = document.createElement("td");
-            statusCell.textContent = gunung.status_aktif ? "Aktif" : "Nonaktif";
+
+            statusCell.textContent = gunung.status_aktif
+                ? "Aktif"
+                : "Nonaktif";
+
             statusCell.className = gunung.status_aktif
-                ? "status-aktif" : "status-nonaktif";
+                ? "status-aktif"
+                : "status-nonaktif";
+
             row.appendChild(statusCell);
 
             const aksiCell = document.createElement("td");
@@ -307,8 +388,11 @@
             tombolEdit.addEventListener("click", () => editGunung(gunung));
 
             const tombolStatus = document.createElement("button");
+
             tombolStatus.textContent = gunung.status_aktif
-                ? "Nonaktifkan" : "Aktifkan";
+                ? "Nonaktifkan"
+                : "Aktifkan";
+
             tombolStatus.className = "btn-kelola btn-status";
             tombolStatus.type = "button";
             tombolStatus.addEventListener("click", () => ubahStatus(gunung));
@@ -321,6 +405,7 @@
 
             aksiCell.append(tombolEdit, tombolStatus, tombolHapus);
             row.appendChild(aksiCell);
+
             daftar.appendChild(row);
         });
     }
@@ -329,7 +414,10 @@
         document.getElementById("id_gunung").value = gunung.id_gunung;
         document.getElementById("nama_gunung").value = gunung.nama_gunung || "";
         document.getElementById("lokasi").value = gunung.lokasi || "";
-        document.getElementById("foto").value = gunung.foto || "";
+
+        // Isi nama foto dengan ekstensi JPEG.
+        document.getElementById("foto").value = alamatFoto(gunung.foto);
+
         document.getElementById("deskripsi").value = gunung.deskripsi || "";
 
         document.getElementById("judul-form").textContent = "Edit Gunung";
@@ -341,22 +429,27 @@
 
     function resetForm() {
         form.reset();
+
         document.getElementById("id_gunung").value = "";
         document.getElementById("judul-form").textContent = "Tambah Gunung";
         document.getElementById("tombol-simpan").textContent = "Simpan Data";
         document.getElementById("tombol-batal").hidden = true;
     }
 
-    document.getElementById("tombol-batal").addEventListener("click", resetForm);
+    document.getElementById("tombol-batal")
+        .addEventListener("click", resetForm);
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         const id = document.getElementById("id_gunung").value;
+
         const data = {
             nama_gunung: document.getElementById("nama_gunung").value.trim(),
             lokasi: document.getElementById("lokasi").value.trim(),
-            foto: document.getElementById("foto").value.trim() || null,
+            foto: alamatFoto(
+                document.getElementById("foto").value
+            ) || null,
             deskripsi: document.getElementById("deskripsi").value.trim()
         };
 
@@ -372,13 +465,17 @@
             tampilPesan("Menyimpan data...");
 
             let hasil;
+
             if (id) {
                 hasil = await batasiWaktu(
-                    client.from("gunung").update(data).eq("id_gunung", id),
+                    client.from("gunung")
+                        .update(data)
+                        .eq("id_gunung", id),
                     "Pembaruan data"
                 );
             } else {
                 data.status_aktif = true;
+
                 hasil = await batasiWaktu(
                     client.from("gunung").insert(data),
                     "Penambahan data"
@@ -389,9 +486,12 @@
 
             resetForm();
             await ambilData();
+
             tampilPesan("Data gunung berhasil disimpan.");
+
         } catch (error) {
             tampilPesan("Gagal menyimpan: " + error.message, true);
+
         } finally {
             tombol.disabled = false;
         }
@@ -404,6 +504,7 @@
 
         try {
             tampilPesan("Mengubah status...");
+
             const hasil = await batasiWaktu(
                 client.from("gunung")
                     .update({ status_aktif: statusBaru })
@@ -412,17 +513,22 @@
             );
 
             if (hasil.error) throw hasil.error;
+
             await ambilData();
+
         } catch (error) {
             tampilPesan("Gagal mengubah status: " + error.message, true);
         }
     }
 
     async function hapusGunung(gunung) {
-        if (!confirm("Yakin ingin menghapus " + gunung.nama_gunung + "?")) return;
+        if (!confirm("Yakin ingin menghapus " + gunung.nama_gunung + "?")) {
+            return;
+        }
 
         try {
             tampilPesan("Menghapus data...");
+
             const hasil = await batasiWaktu(
                 client.from("gunung")
                     .delete()
@@ -431,8 +537,11 @@
             );
 
             if (hasil.error) throw hasil.error;
+
             await ambilData();
+
             tampilPesan("Data gunung berhasil dihapus.");
+
         } catch (error) {
             tampilPesan("Gagal menghapus: " + error.message, true);
         }
@@ -443,11 +552,15 @@
             tampilPesan("Memeriksa koneksi Supabase...");
 
             if (!window.supabase || !window.supabase.createClient) {
-                throw new Error("Library Supabase gagal dimuat. Periksa koneksi internet.");
+                throw new Error(
+                    "Library Supabase gagal dimuat. Periksa koneksi internet."
+                );
             }
 
             if (!window.supabaseClient) {
-                throw new Error("supabase-config.js tidak berhasil membuat koneksi.");
+                throw new Error(
+                    "supabase-config.js tidak berhasil membuat koneksi."
+                );
             }
 
             client = window.supabaseClient;
