@@ -825,7 +825,7 @@ async function simpanHasilTOPSIS() {
         const dataSimpan = hasilPerhitungan.map((item,index) => ({
             id_gunung: item.id_gunung,
             nilai_preferensi: item.nilaiPreferensi,
-            peeringkat: index + 1,
+            peringkat: index + 1,
             created_at: new Date().toISOString()
         }));
 
