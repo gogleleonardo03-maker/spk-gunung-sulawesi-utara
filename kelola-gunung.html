@@ -2,442 +2,148 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kelola Data Gunung - SPK Gunung Sulawesi Utara</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Data Gunung | SPK Gunung Sulawesi Utara</title>
+    <link rel="stylesheet" href="style.css">
 
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-
-<style>
-:root {
-    --blue: #83b9c5;
-    --green: #78a995;
-    --forest: #28594d;
-    --cream: #f3faf5;
-    --dark: #24483f;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: 'Nunito', sans-serif;
-    background: var(--cream);
-    color: var(--dark);
-}
-
-header {
-    background: white;
-    padding: 18px 7%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 3px 15px rgba(40,89,77,.08);
-}
-
-.logo {
-    font: 800 22px 'Quicksand', sans-serif;
-    color: var(--forest);
-}
-
-.logo span {
-    color: var(--blue);
-}
-
-nav {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-}
-
-nav a {
-    color: var(--forest);
-    text-decoration: none;
-    font-weight: 800;
-}
-
-nav a:hover {
-    color: var(--green);
-}
-
-main {
-    max-width: 1100px;
-    margin: 40px auto;
-    padding: 0 20px;
-}
-
-.heading {
-    margin-bottom: 25px;
-}
-
-.heading h1 {
-    font: 700 32px 'Quicksand', sans-serif;
-    color: var(--forest);
-}
-
-.heading p {
-    color: #668078;
-    margin-top: 7px;
-}
-
-.panel {
-    background: white;
-    padding: 25px;
-    border-radius: 16px;
-    margin-bottom: 25px;
-    box-shadow: 0 5px 20px rgba(40,89,77,.07);
-}
-
-.panel h2 {
-    font: 700 22px 'Quicksand', sans-serif;
-    color: var(--forest);
-    margin-bottom: 20px;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.field.full {
-    grid-column: 1 / -1;
-}
-
-label {
-    font-weight: 800;
-}
-
-input, textarea {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #d5e5dc;
-    border-radius: 9px;
-    font: inherit;
-    outline: none;
-}
-
-input:focus, textarea:focus {
-    border-color: var(--green);
-    box-shadow: 0 0 0 3px rgba(120,169,149,.15);
-}
-
-textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-.status-check {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.status-check input {
-    width: auto;
-}
-
-.actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
-    flex-wrap: wrap;
-}
-
-button {
-    border: none;
-    border-radius: 9px;
-    padding: 11px 18px;
-    font: 800 14px 'Nunito', sans-serif;
-    cursor: pointer;
-}
-
-.btn-primary {
-    background: var(--forest);
-    color: white;
-}
-
-.btn-primary:hover {
-    background: var(--green);
-}
-
-.btn-secondary {
-    background: #e8f1ec;
-    color: var(--forest);
-}
-
-.btn-edit {
-    background: #e5f1f5;
-    color: #285d70;
-}
-
-.btn-delete {
-    background: #fde8e8;
-    color: #a52e2e;
-}
-
-.btn-status {
-    background: #edf3e9;
-    color: var(--forest);
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.message {
-    padding: 13px 16px;
-    border-radius: 9px;
-    margin-bottom: 18px;
-    display: none;
-    overflow-wrap: anywhere;
-}
-
-.message.success {
-    display: block;
-    background: #e5f4e9;
-    color: #24633d;
-}
-
-.message.error {
-    display: block;
-    background: #fde8e8;
-    color: #9b2929;
-}
-
-.message.info {
-    display: block;
-    background: #e5f1f5;
-    color: #285d70;
-}
-
-.table-wrap {
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 750px;
-}
-
-th, td {
-    text-align: left;
-    padding: 13px 12px;
-    border-bottom: 1px solid #e5eee9;
-}
-
-th {
-    background: #e8f3ed;
-    color: var(--forest);
-}
-
-td img {
-    width: 75px;
-    height: 55px;
-    object-fit: cover;
-    border-radius: 7px;
-}
-
-.badge {
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.active {
-    background: #e2f3e7;
-    color: #287343;
-}
-
-.inactive {
-    background: #fce8e8;
-    color: #a52e2e;
-}
-
-.row-actions {
-    display: flex;
-    gap: 7px;
-}
-
-.row-actions button {
-    padding: 8px 11px;
-}
-
-.empty {
-    text-align: center;
-    padding: 25px;
-    color: #668078;
-}
-
-footer {
-    background: var(--forest);
-    color: white;
-    text-align: center;
-    padding: 25px;
-    margin-top: 50px;
-}
-
-footer p {
-    margin-top: 5px;
-}
-
-@media(max-width:650px) {
-    header {
-        flex-direction: column;
-        gap: 14px;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .field.full {
-        grid-column: auto;
-    }
-
-    .heading h1 {
-        font-size: 26px;
-    }
-
-    .panel {
-        padding: 18px;
-    }
-}
-</style>
+    <style>
+        body { background: #f3faf5; }
+        .kelola-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 18px #28594d12;
+        }
+        .panel h2 { color: #28594d; margin-top: 0; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .form-grid input, .form-grid textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ccdcd2;
+            border-radius: 8px;
+            font: inherit;
+        }
+        .form-grid textarea {
+            grid-column: 1 / -1;
+            min-height: 90px;
+        }
+        .form-grid .full { grid-column: 1 / -1; }
+        .btn-kelola {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            color: white;
+            background: #28594d;
+            margin: 3px;
+        }
+        .btn-batal { background: #777; }
+        .btn-hapus { background: #b94040; }
+        .btn-status { background: #547f69; }
+        .pesan {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            background: #e5f0e9;
+            color: #28594d;
+            overflow-wrap: anywhere;
+        }
+        .pesan.error {
+            background: #fde8e8;
+            color: #a32626;
+        }
+        .tabel-wrapper { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e1e9e3;
+            text-align: left;
+        }
+        th { background: #e5f0e9; color: #28594d; }
+        .foto-mini {
+            width: 65px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 7px;
+        }
+        .status-aktif { color: #21834b; font-weight: bold; }
+        .status-nonaktif { color: #b94040; font-weight: bold; }
+        @media(max-width:650px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid textarea, .form-grid .full { grid-column: auto; }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
+<header class="navbar">
     <div class="logo">GUNUNG<span>SULUT</span></div>
-
     <nav>
         <a href="index.html">Beranda</a>
         <a href="hasil.html">Hasil TOPSIS</a>
-        <a href="ahp.html">AHP</a>
-        <a href="#" id="logout">Logout</a>
+        <a href="dashboard-admin.html">Dashboard</a>
     </nav>
 </header>
 
-<main>
+<main class="kelola-container">
+    <h1>Kelola Data Gunung</h1>
+    <p>Tambah, ubah, aktifkan, atau hapus data gunung.</p>
 
-    <div class="heading">
-        <h1>Kelola Data Gunung</h1>
-        <p>Tambah, ubah, dan kelola data alternatif gunung Sulawesi Utara.</p>
-    </div>
-
-    <div id="message" class="message"></div>
+    <div id="pesan" class="pesan">Menyiapkan halaman...</div>
 
     <section class="panel">
-
-        <h2 id="form-title">Tambah Gunung Baru</h2>
+        <h2 id="judul-form">Tambah Gunung</h2>
 
         <form id="form-gunung">
-
-            <input type="hidden" id="id-gunung">
+            <input type="hidden" id="id_gunung">
 
             <div class="form-grid">
+                <input id="nama_gunung" type="text"
+                    placeholder="Nama gunung" required>
 
-                <div class="field">
-                    <label for="nama">Nama Gunung</label>
-                    <input
-                        id="nama"
-                        type="text"
-                        maxlength="150"
-                        placeholder="Contoh: Gunung Klabat"
-                        required
-                    >
+                <input id="lokasi" type="text"
+                    placeholder="Lokasi" required>
+
+                <input id="foto" type="text"
+                    placeholder="Nama file foto, contoh: klabat.jpg">
+
+                <textarea id="deskripsi"
+                    placeholder="Deskripsi gunung"></textarea>
+
+                <div class="full">
+                    <button class="btn-kelola" id="tombol-simpan" type="submit">
+                        Simpan Data
+                    </button>
+                    <button class="btn-kelola btn-batal" id="tombol-batal"
+                        type="button" hidden>
+                        Batal Edit
+                    </button>
                 </div>
-
-                <div class="field">
-                    <label for="lokasi">Lokasi</label>
-                    <input
-                        id="lokasi"
-                        type="text"
-                        maxlength="200"
-                        placeholder="Contoh: Minahasa Utara"
-                        required
-                    >
-                </div>
-
-                <div class="field full">
-                    <label for="deskripsi">Deskripsi</label>
-                    <textarea
-                        id="deskripsi"
-                        placeholder="Masukkan deskripsi gunung"
-                    ></textarea>
-                </div>
-
-                <div class="field full">
-                    <label for="foto">Foto (nama file atau URL gambar)</label>
-                    <input
-                        id="foto"
-                        type="text"
-                        maxlength="500"
-                        placeholder="Contoh: klabat.jpg atau https://..."
-                    >
-                </div>
-
-                <div class="field full">
-                    <label>Status Gunung</label>
-
-                    <div class="status-check">
-                        <input
-                            id="status-aktif"
-                            type="checkbox"
-                            checked
-                        >
-                        <span>Gunung aktif dalam daftar alternatif penilaian</span>
-                    </div>
-                </div>
-
             </div>
-
-            <div class="actions">
-
-                <button
-                    type="submit"
-                    class="btn-primary"
-                    id="btn-simpan"
-                >
-                    Simpan Gunung
-                </button>
-
-                <button
-                    type="button"
-                    class="btn-secondary"
-                    id="btn-batal"
-                    style="display:none"
-                >
-                    Batal Edit
-                </button>
-
-            </div>
-
         </form>
-
     </section>
 
     <section class="panel">
-
-        <h2>Daftar Data Gunung</h2>
-
-        <div class="table-wrap">
-
+        <h2>Daftar Gunung</h2>
+        <div class="tabel-wrapper">
             <table>
-
                 <thead>
                     <tr>
                         <th>No.</th>
@@ -448,492 +154,314 @@ footer p {
                         <th>Aksi</th>
                     </tr>
                 </thead>
-
                 <tbody id="daftar-gunung">
                     <tr>
-                        <td colspan="6" class="empty">
-                            Memuat data...
-                        </td>
+                        <td colspan="6">Memuat data...</td>
                     </tr>
                 </tbody>
-
             </table>
-
         </div>
-
     </section>
-
 </main>
-
-<footer>
-    <strong>SPK Gunung Sulawesi Utara</strong>
-    <p>Sistem Pendukung Keputusan AHP dan TOPSIS</p>
-    <p>© 2026</p>
-</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 
 <script>
-"use strict";
+(() => {
+    const pesan = document.getElementById("pesan");
+    const daftar = document.getElementById("daftar-gunung");
+    const form = document.getElementById("form-gunung");
 
-const supabase = window.supabaseClient;
+    let client = null;
+    let dataGunung = [];
 
-const form = document.getElementById("form-gunung");
-const daftar = document.getElementById("daftar-gunung");
-const pesan = document.getElementById("message");
-const tombolSimpan = document.getElementById("btn-simpan");
-
-function tampilkanPesan(teks, tipe = "success") {
-    pesan.textContent = teks;
-    pesan.className = "message " + tipe;
-}
-
-function buatElemen(tag, teks = "") {
-    const el = document.createElement(tag);
-    el.textContent = teks;
-    return el;
-}
-
-function tampilkanErrorTabel(teks) {
-    daftar.innerHTML = "";
-
-    const row = buatElemen("tr");
-    const cell = buatElemen("td", teks);
-
-    cell.colSpan = 6;
-    cell.className = "empty";
-
-    row.appendChild(cell);
-    daftar.appendChild(row);
-}
-
-function denganBatasWaktu(promise, pesanError) {
-    return Promise.race([
-        promise,
-        new Promise((_, reject) => {
-            setTimeout(() => {
-                reject(new Error(pesanError));
-            }, 15000);
-        })
-    ]);
-}
-
-async function periksaAdmin() {
-
-    if (!supabase) {
-        throw new Error(
-            "Konfigurasi Supabase tidak ditemukan. Periksa supabase-config.js."
-        );
+    function tampilPesan(teks, error = false) {
+        pesan.textContent = teks;
+        pesan.className = error ? "pesan error" : "pesan";
     }
 
-    const hasilAuth = await denganBatasWaktu(
-        supabase.auth.getUser(),
-        "Koneksi autentikasi Supabase terlalu lama."
-    );
-
-    if (hasilAuth.error) {
-        throw hasilAuth.error;
+    function batasiWaktu(promise, nama) {
+        return Promise.race([
+            promise,
+            new Promise((_, reject) => {
+                setTimeout(() => {
+                    reject(new Error(nama + " melewati batas waktu 15 detik."));
+                }, 15000);
+            })
+        ]);
     }
 
-    const user = hasilAuth.data.user;
-
-    if (!user) {
-        window.location.href = "login.html";
-        return false;
+    function tampilError(teks) {
+        tampilPesan(teks, true);
+        daftar.innerHTML = "";
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.textContent = teks;
+        row.appendChild(cell);
+        daftar.appendChild(row);
     }
 
-    const hasilProfil = await denganBatasWaktu(
-        supabase
-            .from("admin_profiles")
-            .select("user_id, username")
-            .eq("user_id", user.id)
-            .maybeSingle(),
-        "Pemeriksaan akun admin terlalu lama."
-    );
-
-    if (hasilProfil.error) {
-        throw hasilProfil.error;
-    }
-
-    if (!hasilProfil.data) {
-        throw new Error(
-            "Akun ini tidak terdaftar sebagai admin."
-        );
-    }
-
-    return true;
-}
-
-async function tampilkanGunung() {
-
-    daftar.innerHTML = "";
-
-    try {
-
-        const hasil = await denganBatasWaktu(
-            supabase
-                .from("gunung")
-                .select(
-                    "id_gunung, nama_gunung, lokasi, deskripsi, foto, status_aktif"
-                )
-                .order("id_gunung"),
-            "Pengambilan data gunung terlalu lama. Periksa koneksi internet."
+    async function periksaAdmin() {
+        const hasil = await batasiWaktu(
+            client.auth.getUser(),
+            "Pemeriksaan login"
         );
 
-        if (hasil.error) {
-            throw hasil.error;
+        if (hasil.error) throw hasil.error;
+
+        const user = hasil.data.user;
+        if (!user) {
+            throw new Error("Sesi admin tidak ditemukan. Silakan login kembali.");
         }
 
-        const data = hasil.data;
+        const profil = await batasiWaktu(
+            client.from("admin_profiles")
+                .select("user_id")
+                .eq("user_id", user.id)
+                .maybeSingle(),
+            "Pemeriksaan profil admin"
+        );
 
-        if (!data || data.length === 0) {
-            tampilkanErrorTabel("Belum ada data gunung.");
+        if (profil.error) throw profil.error;
+
+        if (!profil.data) {
+            throw new Error("Akun ini tidak terdaftar sebagai admin.");
+        }
+    }
+
+    async function ambilData() {
+        tampilPesan("Mengambil data gunung...");
+
+        const hasil = await batasiWaktu(
+            client.from("gunung")
+                .select("id_gunung,nama_gunung,lokasi,deskripsi,foto,status_aktif")
+                .order("id_gunung", { ascending: true }),
+            "Pengambilan data gunung"
+        );
+
+        if (hasil.error) throw hasil.error;
+
+        dataGunung = hasil.data || [];
+        tampilkanGunung();
+        tampilPesan("Data gunung berhasil dimuat. Total: " + dataGunung.length);
+    }
+
+    function tampilkanGunung() {
+        daftar.innerHTML = "";
+
+        if (dataGunung.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 6;
+            cell.textContent = "Belum ada data gunung.";
+            row.appendChild(cell);
+            daftar.appendChild(row);
             return;
         }
 
-        data.forEach((gunung, index) => {
+        dataGunung.forEach((gunung, index) => {
+            const row = document.createElement("tr");
 
-            const row = buatElemen("tr");
+            const nomor = document.createElement("td");
+            nomor.textContent = index + 1;
+            row.appendChild(nomor);
 
-            row.appendChild(
-                buatElemen("td", index + 1)
-            );
-
-            const fotoCell = buatElemen("td");
-
+            const fotoCell = document.createElement("td");
             if (gunung.foto) {
-
                 const img = document.createElement("img");
-
-                img.src = gunung.foto;
-                img.alt = gunung.nama_gunung;
-
-                img.onerror = function() {
-                    img.replaceWith(
-                        buatElemen("span", "⛰️")
-                    );
+                img.src = "images/gunung/" + gunung.foto;
+                img.alt = gunung.nama_gunung || "Foto gunung";
+                img.className = "foto-mini";
+                img.onerror = () => {
+                    img.alt = "Foto tidak tersedia";
+                    img.removeAttribute("src");
                 };
-
                 fotoCell.appendChild(img);
-
             } else {
-
-                fotoCell.textContent = "⛰️";
-
+                fotoCell.textContent = "Tidak ada foto";
             }
-
             row.appendChild(fotoCell);
 
-            row.appendChild(
-                buatElemen("td", gunung.nama_gunung)
-            );
+            const nama = document.createElement("td");
+            nama.textContent = gunung.nama_gunung || "-";
+            row.appendChild(nama);
 
-            row.appendChild(
-                buatElemen("td", gunung.lokasi || "-")
-            );
+            const lokasi = document.createElement("td");
+            lokasi.textContent = gunung.lokasi || "-";
+            row.appendChild(lokasi);
 
-            const statusCell = buatElemen("td");
-
-            const badge = buatElemen(
-                "span",
-                gunung.status_aktif ? "Aktif" : "Nonaktif"
-            );
-
-            badge.className =
-                "badge " +
-                (gunung.status_aktif ? "active" : "inactive");
-
-            statusCell.appendChild(badge);
+            const statusCell = document.createElement("td");
+            statusCell.textContent = gunung.status_aktif ? "Aktif" : "Nonaktif";
+            statusCell.className = gunung.status_aktif
+                ? "status-aktif" : "status-nonaktif";
             row.appendChild(statusCell);
 
-            const aksiCell = buatElemen("td");
-            const aksi = buatElemen("div");
+            const aksiCell = document.createElement("td");
 
-            aksi.className = "row-actions";
+            const tombolEdit = document.createElement("button");
+            tombolEdit.textContent = "Edit";
+            tombolEdit.className = "btn-kelola";
+            tombolEdit.type = "button";
+            tombolEdit.addEventListener("click", () => editGunung(gunung));
 
-            const edit = buatElemen("button", "Edit");
+            const tombolStatus = document.createElement("button");
+            tombolStatus.textContent = gunung.status_aktif
+                ? "Nonaktifkan" : "Aktifkan";
+            tombolStatus.className = "btn-kelola btn-status";
+            tombolStatus.type = "button";
+            tombolStatus.addEventListener("click", () => ubahStatus(gunung));
 
-            edit.type = "button";
-            edit.className = "btn-edit";
+            const tombolHapus = document.createElement("button");
+            tombolHapus.textContent = "Hapus";
+            tombolHapus.className = "btn-kelola btn-hapus";
+            tombolHapus.type = "button";
+            tombolHapus.addEventListener("click", () => hapusGunung(gunung));
 
-            edit.addEventListener("click", function() {
-                mulaiEdit(gunung);
-            });
-
-            const status = buatElemen(
-                "button",
-                gunung.status_aktif ? "Nonaktifkan" : "Aktifkan"
-            );
-
-            status.type = "button";
-            status.className = "btn-status";
-
-            status.addEventListener("click", function() {
-                ubahStatus(gunung);
-            });
-
-            const hapus = buatElemen("button", "Hapus");
-
-            hapus.type = "button";
-            hapus.className = "btn-delete";
-
-            hapus.addEventListener("click", function() {
-                hapusGunung(gunung);
-            });
-
-            aksi.append(edit, status, hapus);
-            aksiCell.appendChild(aksiCell);
-            aksiCell.appendChild(aksi);
+            aksiCell.append(tombolEdit, tombolStatus, tombolHapus);
             row.appendChild(aksiCell);
-
             daftar.appendChild(row);
-
         });
-
-    } catch (error) {
-
-        tampilkanErrorTabel(
-            "Gagal memuat data: " + error.message
-        );
-
-    }
-}
-
-function mulaiEdit(gunung) {
-
-    document.getElementById("id-gunung").value =
-        gunung.id_gunung;
-
-    document.getElementById("nama").value =
-        gunung.nama_gunung || "";
-
-    document.getElementById("lokasi").value =
-        gunung.lokasi || "";
-
-    document.getElementById("deskripsi").value =
-        gunung.deskripsi || "";
-
-    document.getElementById("foto").value =
-        gunung.foto || "";
-
-    document.getElementById("status-aktif").checked =
-        gunung.status_aktif === true;
-
-    document.getElementById("form-title").textContent =
-        "Edit Data Gunung";
-
-    tombolSimpan.textContent = "Simpan Perubahan";
-
-    document.getElementById("btn-batal").style.display =
-        "inline-block";
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
-
-function resetForm() {
-
-    form.reset();
-
-    document.getElementById("id-gunung").value = "";
-
-    document.getElementById("status-aktif").checked = true;
-
-    document.getElementById("form-title").textContent =
-        "Tambah Gunung Baru";
-
-    tombolSimpan.textContent = "Simpan Gunung";
-
-    document.getElementById("btn-batal").style.display =
-        "none";
-}
-
-document.getElementById("btn-batal").addEventListener(
-    "click",
-    resetForm
-);
-
-form.addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-    const id = document.getElementById("id-gunung").value;
-
-    const dataGunung = {
-        nama_gunung: document.getElementById("nama").value.trim(),
-        lokasi: document.getElementById("lokasi").value.trim(),
-        deskripsi: document.getElementById("deskripsi").value.trim(),
-        foto: document.getElementById("foto").value.trim(),
-        status_aktif: document.getElementById("status-aktif").checked
-    };
-
-    if (
-        !dataGunung.nama_gunung ||
-        !dataGunung.lokasi
-    ) {
-        tampilkanPesan(
-            "Nama gunung dan lokasi wajib diisi.",
-            "error"
-        );
-        return;
     }
 
-    tombolSimpan.disabled = true;
-    tombolSimpan.textContent = "Menyimpan...";
+    function editGunung(gunung) {
+        document.getElementById("id_gunung").value = gunung.id_gunung;
+        document.getElementById("nama_gunung").value = gunung.nama_gunung || "";
+        document.getElementById("lokasi").value = gunung.lokasi || "";
+        document.getElementById("foto").value = gunung.foto || "";
+        document.getElementById("deskripsi").value = gunung.deskripsi || "";
 
-    try {
+        document.getElementById("judul-form").textContent = "Edit Gunung";
+        document.getElementById("tombol-simpan").textContent = "Simpan Perubahan";
+        document.getElementById("tombol-batal").hidden = false;
 
-        let hasil;
-
-        if (id) {
-
-            hasil = await supabase
-                .from("gunung")
-                .update(dataGunung)
-                .eq("id_gunung", Number(id));
-
-        } else {
-
-            hasil = await supabase
-                .from("gunung")
-                .insert([dataGunung]);
-
-        }
-
-        if (hasil.error) {
-            throw hasil.error;
-        }
-
-        tampilkanPesan(
-            id
-                ? "Data gunung berhasil diperbarui."
-                : "Data gunung berhasil ditambahkan."
-        );
-
-        resetForm();
-
-        await tampilkanGunung();
-
-    } catch (error) {
-
-        tampilkanPesan(
-            "Gagal menyimpan data: " + error.message,
-            "error"
-        );
-
-    } finally {
-
-        tombolSimpan.disabled = false;
-
-        tombolSimpan.textContent = "Simpan Gunung";
-
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-});
-
-async function ubahStatus(gunung) {
-
-    const statusBaru = !gunung.status_aktif;
-
-    const { error } = await supabase
-        .from("gunung")
-        .update({
-            status_aktif: statusBaru
-        })
-        .eq("id_gunung", gunung.id_gunung);
-
-    if (error) {
-
-        tampilkanPesan(
-            "Gagal mengubah status: " + error.message,
-            "error"
-        );
-
-        return;
+    function resetForm() {
+        form.reset();
+        document.getElementById("id_gunung").value = "";
+        document.getElementById("judul-form").textContent = "Tambah Gunung";
+        document.getElementById("tombol-simpan").textContent = "Simpan Data";
+        document.getElementById("tombol-batal").hidden = true;
     }
 
-    tampilkanPesan("Status gunung berhasil diubah.");
+    document.getElementById("tombol-batal").addEventListener("click", resetForm);
 
-    await tampilkanGunung();
-}
-
-async function hapusGunung(gunung) {
-
-    const yakin = confirm(
-        "Apakah kamu yakin ingin menghapus " +
-        gunung.nama_gunung + "?"
-    );
-
-    if (!yakin) return;
-
-    const { error } = await supabase
-        .from("gunung")
-        .delete()
-        .eq("id_gunung", gunung.id_gunung);
-
-    if (error) {
-
-        tampilkanPesan(
-            "Gagal menghapus data: " + error.message,
-            "error"
-        );
-
-        return;
-    }
-
-    tampilkanPesan("Data gunung berhasil dihapus.");
-
-    await tampilkanGunung();
-}
-
-document.getElementById("logout").addEventListener(
-    "click",
-    async function(event) {
-
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        await supabase.auth.signOut();
+        const id = document.getElementById("id_gunung").value;
+        const data = {
+            nama_gunung: document.getElementById("nama_gunung").value.trim(),
+            lokasi: document.getElementById("lokasi").value.trim(),
+            foto: document.getElementById("foto").value.trim() || null,
+            deskripsi: document.getElementById("deskripsi").value.trim()
+        };
 
-        window.location.href = "login.html";
+        if (!data.nama_gunung || !data.lokasi) {
+            tampilPesan("Nama gunung dan lokasi wajib diisi.", true);
+            return;
+        }
 
+        const tombol = document.getElementById("tombol-simpan");
+        tombol.disabled = true;
+
+        try {
+            tampilPesan("Menyimpan data...");
+
+            let hasil;
+            if (id) {
+                hasil = await batasiWaktu(
+                    client.from("gunung").update(data).eq("id_gunung", id),
+                    "Pembaruan data"
+                );
+            } else {
+                data.status_aktif = true;
+                hasil = await batasiWaktu(
+                    client.from("gunung").insert(data),
+                    "Penambahan data"
+                );
+            }
+
+            if (hasil.error) throw hasil.error;
+
+            resetForm();
+            await ambilData();
+            tampilPesan("Data gunung berhasil disimpan.");
+        } catch (error) {
+            tampilPesan("Gagal menyimpan: " + error.message, true);
+        } finally {
+            tombol.disabled = false;
+        }
+    });
+
+    async function ubahStatus(gunung) {
+        const statusBaru = !gunung.status_aktif;
+
+        if (!confirm("Ubah status " + gunung.nama_gunung + "?")) return;
+
+        try {
+            tampilPesan("Mengubah status...");
+            const hasil = await batasiWaktu(
+                client.from("gunung")
+                    .update({ status_aktif: statusBaru })
+                    .eq("id_gunung", gunung.id_gunung),
+                "Perubahan status"
+            );
+
+            if (hasil.error) throw hasil.error;
+            await ambilData();
+        } catch (error) {
+            tampilPesan("Gagal mengubah status: " + error.message, true);
+        }
     }
-);
 
-async function mulaiHalaman() {
+    async function hapusGunung(gunung) {
+        if (!confirm("Yakin ingin menghapus " + gunung.nama_gunung + "?")) return;
 
-    try {
+        try {
+            tampilPesan("Menghapus data...");
+            const hasil = await batasiWaktu(
+                client.from("gunung")
+                    .delete()
+                    .eq("id_gunung", gunung.id_gunung),
+                "Penghapusan data"
+            );
 
-        tampilkanPesan(
-            "Menghubungkan ke Supabase...",
-            "info"
-        );
-
-        const adminValid = await periksaAdmin();
-
-        if (!adminValid) return;
-
-        pesan.className = "message";
-
-        await tampilkanGunung();
-
-    } catch (error) {
-
-        tampilkanPesan(
-            "Terjadi kesalahan: " + error.message,
-            "error"
-        );
-
-        tampilkanErrorTabel(
-            "Gagal membuka halaman: " + error.message
-        );
-
+            if (hasil.error) throw hasil.error;
+            await ambilData();
+            tampilPesan("Data gunung berhasil dihapus.");
+        } catch (error) {
+            tampilPesan("Gagal menghapus: " + error.message, true);
+        }
     }
-}
 
-mulaiHalaman();
+    async function mulai() {
+        try {
+            tampilPesan("Memeriksa koneksi Supabase...");
+
+            if (!window.supabase || !window.supabase.createClient) {
+                throw new Error("Library Supabase gagal dimuat. Periksa koneksi internet.");
+            }
+
+            if (!window.supabaseClient) {
+                throw new Error("supabase-config.js tidak berhasil membuat koneksi.");
+            }
+
+            client = window.supabaseClient;
+
+            await periksaAdmin();
+            await ambilData();
+
+        } catch (error) {
+            tampilError("HALAMAN GAGAL DIMUAT: " + error.message);
+        }
+    }
+
+    mulai();
+})();
 </script>
 
 </body>
