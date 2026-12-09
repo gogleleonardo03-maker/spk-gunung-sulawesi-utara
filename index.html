@@ -36,7 +36,7 @@
         }
 
         header {
-            background: rgba(255,255,255,.95);
+            background: rgba(255,255,255,.97);
             padding: 18px 8%;
             display: flex;
             align-items: center;
@@ -52,17 +52,26 @@
             font-size: 22px;
             font-weight: 800;
             color: var(--forest);
+            white-space: nowrap;
         }
 
         .logo span {
             color: var(--blue);
         }
 
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+        }
+
         nav a {
             text-decoration: none;
             color: var(--forest);
-            margin-left: 24px;
             font-weight: 700;
+            font-size: 14px;
         }
 
         nav a:hover {
@@ -82,7 +91,7 @@
         }
 
         .hero-content {
-            max-width: 650px;
+            max-width: 700px;
         }
 
         .hero h1 {
@@ -98,20 +107,41 @@
             margin-bottom: 30px;
         }
 
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
         .btn {
             display: inline-block;
-            padding: 13px 27px;
+            padding: 13px 25px;
             background: var(--blue);
             color: white;
             text-decoration: none;
             border-radius: 30px;
             font-weight: 800;
             transition: .3s;
+            text-align: center;
         }
 
         .btn:hover {
             background: var(--green);
             transform: translateY(-3px);
+        }
+
+        .btn-light {
+            background: white;
+            color: var(--forest);
+        }
+
+        .btn-light:hover {
+            background: #e6f2ec;
+            color: var(--forest);
+        }
+
+        .btn-result {
+            background: var(--green);
         }
 
         section {
@@ -132,6 +162,49 @@
 
         .section-heading p {
             color: #668078;
+            line-height: 1.7;
+        }
+
+        .visitor-actions {
+            background: white;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .action-card {
+            padding: 32px 25px;
+            background: var(--cream);
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(40,89,77,.08);
+            transition: .3s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .action-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .action-card h3 {
+            color: var(--forest);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .action-card p {
+            color: #687d75;
+            line-height: 1.7;
+            font-size: 14px;
+            margin-bottom: 22px;
         }
 
         .mountain-grid {
@@ -236,16 +309,19 @@
             color: #668078;
         }
 
-        @media (max-width: 650px) {
+        @media (max-width: 750px) {
             header {
                 padding: 15px 5%;
                 flex-direction: column;
-                gap: 12px;
+                gap: 14px;
+            }
+
+            nav {
+                gap: 12px 15px;
             }
 
             nav a {
-                margin: 0 8px;
-                font-size: 14px;
+                font-size: 13px;
             }
 
             .hero {
@@ -254,6 +330,17 @@
 
             section {
                 padding: 55px 6%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .hero-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .hero-buttons .btn {
+                width: 100%;
             }
         }
     </style>
@@ -268,6 +355,8 @@
         <a href="#beranda">Beranda</a>
         <a href="#gunung">Daftar Gunung</a>
         <a href="#kriteria">Kriteria</a>
+        <a href="penilaian.html">Beri Penilaian</a>
+        <a href="hasil.html">Hasil Perangkingan</a>
     </nav>
 </header>
 
@@ -282,7 +371,40 @@
                 membantu menentukan rekomendasi gunung terbaik.
             </p>
 
-            <a href="#gunung" class="btn">Jelajahi Gunung</a>
+            <div class="hero-buttons">
+                <a href="#gunung" class="btn">Jelajahi Gunung</a>
+                <a href="penilaian.html" class="btn btn-light">Beri Penilaian</a>
+                <a href="hasil.html" class="btn btn-result">Lihat Hasil</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="visitor-actions">
+        <div class="section-heading">
+            <h2>Layanan untuk Pengunjung</h2>
+            <p>Pengunjung dapat memberikan penilaian dan melihat hasil perangkingan gunung.</p>
+        </div>
+
+        <div class="action-grid">
+            <article class="action-card">
+                <div class="action-icon">⭐</div>
+                <h3>Beri Penilaian Gunung</h3>
+                <p>
+                    Berikan penilaian terhadap gunung di Sulawesi Utara
+                    berdasarkan enam kriteria yang tersedia.
+                </p>
+                <a href="penilaian.html" class="btn">Mulai Menilai</a>
+            </article>
+
+            <article class="action-card">
+                <div class="action-icon">🏆</div>
+                <h3>Hasil Perangkingan</h3>
+                <p>
+                    Lihat hasil perhitungan metode AHP–TOPSIS
+                    dan urutan rekomendasi gunung terbaik.
+                </p>
+                <a href="hasil.html" class="btn btn-result">Lihat Hasil</a>
+            </article>
         </div>
     </section>
 
@@ -353,7 +475,6 @@ async function tampilkanGunung() {
             if (gunung.foto) {
                 const img = document.createElement("img");
 
-                // Menggunakan file JPEG yang berada di folder utama repository.
                 const namaFoto = gunung.foto
                     .split("/")
                     .pop()
