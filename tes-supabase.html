@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Koneksi Supabase</title>
+</head>
+<body>
+
+    <h2>Tes Koneksi Supabase</h2>
+    <p id="status">Menghubungkan ke database...</p>
+    <ul id="daftar-gunung"></ul>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <script>
+    async function tesKoneksi() {
+        const status = document.getElementById("status");
+        const daftar = document.getElementById("daftar-gunung");
+
+        try {
+            const { data, error } = await window.supabaseClient
+                .from("gunung")
+                .select("id_gunung, nama_gunung, lokasi")
+                .order("id_gunung");
+
+            if (error) throw error;
+
+            status.textContent = "Koneksi berhasil! Data gunung ditemukan.";
+
+            data.forEach(gunung => {
+                const item = document.createElement("li");
+                item.textContent =
+                    gunung.nama_gunung + " - " + gunung.lokasi;
+                daftar.appendChild(item);
+            });
+
+        } catch (error) {
+            status.textContent = "Koneksi gagal: " + error.message;
+        }
+    }
+
+    tesKoneksi();
+    </script>
+
+</body>
+</html>
