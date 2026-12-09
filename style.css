@@ -1,0 +1,439 @@
+
+/* =========================================
+   FANTASY NATURE THEME
+   BLUE - GREEN - WHITE
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --sky: #dceff2;
+    --blue: #83b9c5;
+    --sage: #a9cdb5;
+    --green: #78a995;
+    --forest: #28594d;
+    --white: #ffffff;
+    --cream: #f3faf5;
+    --text: #31584d;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background:
+        radial-gradient(circle at 10% 10%, #e0f1f2, transparent 30%),
+        radial-gradient(circle at 90% 70%, #e1f0e5, transparent 30%),
+        var(--cream);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 8%;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px #31584d12;
+}
+
+.logo {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--forest);
+}
+
+.logo span {
+    color: var(--blue);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+nav a {
+    color: var(--forest);
+    text-decoration: none;
+    font-weight: 800;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: var(--blue);
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   HERO DAN BAGIAN TENTANG
+========================================= */
+
+.hero {
+    min-height: 550px;
+    display: flex;
+    align-items: center;
+    padding: 80px 10%;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(25, 69, 62, .80),
+            rgba(25, 69, 62, .18)
+        ),
+        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600')
+        center/cover;
+}
+
+.hero-content {
+    max-width: 680px;
+    animation: muncul .9s ease;
+}
+
+.hero h1 {
+    font-family: 'Quicksand', sans-serif;
+    font-size: clamp(35px, 5vw, 58px);
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 17px;
+    line-height: 1.9;
+}
+
+.tentang {
+    padding: 65px 8%;
+    text-align: center;
+    position: relative;
+}
+
+.tentang h1,
+.tentang h2 {
+    font-family: 'Quicksand', sans-serif;
+    color: var(--forest);
+    font-size: clamp(27px, 4vw, 36px);
+    line-height: 1.3;
+    margin-bottom: 20px;
+}
+
+.tentang p {
+    max-width: 850px;
+    margin: 20px auto;
+    line-height: 1.9;
+}
+
+/* =========================================
+   BUTTON
+========================================= */
+
+.btn {
+    display: inline-block;
+    margin: 12px 6px;
+    padding: 13px 26px;
+    background: var(--forest);
+    color: white;
+    text-decoration: none;
+    border: none;
+    border-radius: 30px;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.btn:hover {
+    background: var(--green);
+    color: white;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #173d3030;
+}
+
+/* =========================================
+   STATISTIK
+========================================= */
+
+.statistik {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 45px 8%;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, .95);
+    padding: 30px;
+    text-align: center;
+    border-radius: 25px;
+    flex: 1;
+    min-width: 200px;
+    box-shadow: 0 8px 25px #31584d12;
+    border: 1px solid #e1eee5;
+    transition: .3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+}
+
+.stat-card h2 {
+    color: var(--green);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 38px;
+}
+
+/* =========================================
+   BAGIAN DAFTAR GUNUNG
+========================================= */
+
+.gunung {
+    padding: 65px 8%;
+    text-align: center;
+}
+
+.gunung > h2 {
+    font-family: 'Quicksand', sans-serif;
+    color: var(--forest);
+    font-size: clamp(27px, 4vw, 34px);
+    margin-bottom: 20px;
+}
+
+.gunung > p {
+    max-width: 800px;
+    margin: 15px auto 30px;
+}
+
+/* Wadah kartu */
+
+.gunung-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    margin-top: 35px;
+}
+
+/* Kartu gunung */
+
+.gunung-card {
+    background: rgba(255, 255, 255, .95);
+    padding: 28px;
+    border-radius: 24px;
+    text-align: left;
+    box-shadow: 0 8px 25px #31584d12;
+    border: 1px solid #e1eee5;
+    transition: .35s;
+    animation: muncul .7s ease;
+    margin-bottom: 22px;
+}
+
+.gunung-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 15px 30px #31584d20;
+}
+
+.gunung-card h2,
+.gunung-card h3 {
+    color: var(--forest);
+    font-family: 'Quicksand', sans-serif;
+    margin-bottom: 15px;
+}
+
+.gunung-card h3 {
+    font-size: 21px;
+}
+
+.gunung-card h2 {
+    font-size: 25px;
+}
+
+.gunung-card p {
+    color: #668478;
+    line-height: 1.8;
+    margin-top: 10px;
+}
+
+.gunung-card strong {
+    color: var(--forest);
+}
+
+/* =========================================
+   FORMULIR PENILAIAN
+========================================= */
+
+form {
+    max-width: 950px;
+    margin: auto;
+    text-align: left;
+}
+
+form .gunung-card {
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-top: 17px;
+    margin-bottom: 7px;
+    font-weight: 800;
+    color: var(--forest);
+}
+
+input,
+select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #c9dfd2;
+    border-radius: 12px;
+    background: #f8fcf9;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: .3s;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px #83b9c525;
+}
+
+input::placeholder {
+    color: #9aafa4;
+}
+
+small {
+    display: block;
+    margin-top: 7px;
+    color: #668478;
+    line-height: 1.6;
+}
+
+form button.btn {
+    margin-top: 15px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+footer {
+    background: var(--forest);
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+    margin-top: 40px;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* =========================================
+   ANIMASI
+========================================= */
+
+@keyframes muncul {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes melayang {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 5%;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 14px;
+    }
+
+    nav a {
+        font-size: 13px;
+    }
+
+    .hero {
+        min-height: 430px;
+        padding: 55px 8%;
+    }
+
+    .tentang,
+    .gunung {
+        padding: 45px 6%;
+    }
+
+    .statistik {
+        flex-direction: column;
+        padding: 35px 6%;
+    }
+
+    .gunung-container {
+        grid-template-columns: 1fr;
+    }
+
+    .gunung-card {
+        padding: 22px;
+    }
+
+    .btn {
+        padding: 12px 21px;
+    }
+}
+
+/* Menghormati pengaturan pengurangan animasi pengguna */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
