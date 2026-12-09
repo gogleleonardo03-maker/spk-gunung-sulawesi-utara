@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Gunung Sulut</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #f3faf5;
+            color: #28594d;
+        }
+
+        header {
+            background: #28594d;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header h2 {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        header span {
+            color: #a9d5c0;
+        }
+
+        .logout {
+            padding: 10px 18px;
+            background: #ffffff;
+            color: #28594d;
+            border: none;
+            border-radius: 9px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-family: 'Quicksand', sans-serif;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #71847c;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 17px;
+            box-shadow: 0 5px 20px rgba(40, 89, 77, 0.08);
+            border: 1px solid #e2eee7;
+        }
+
+        .card .icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin-bottom: 9px;
+        }
+
+        .card p {
+            color: #71847c;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .card a {
+            display: inline-block;
+            text-decoration: none;
+            background: #78a995;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 800;
+        }
+
+        .card a:hover {
+            background: #28594d;
+        }
+
+        #pesan {
+            margin-top: 20px;
+            color: #a33;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 20px;
+            }
+
+            main {
+                margin-top: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>GUNUNG<span>SULUT</span> | ADMIN</h2>
+        <button class="logout" id="tombolLogout">Keluar</button>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h1>Dashboard Administrator</h1>
+            <p id="sapaan">Memeriksa sesi administrator...</p>
+        </section>
+
+        <section class="menu">
+
+            <div class="card">
+                <div class="icon">🏔️</div>
+                <h3>Data Gunung</h3>
+                <p>Melihat dan mengelola data alternatif gunung di Sulawesi Utara.</p>
+                <a href="index.html">Lihat Beranda</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">📋</div>
+                <h3>Data Kriteria</h3>
+                <p>Melihat kriteria yang digunakan dalam perhitungan sistem.</p>
+                <a href="index.html#kriteria">Lihat Kriteria</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">⚖️</div>
+                <h3>Perhitungan AHP</h3>
+                <p>Mengelola perbandingan berpasangan dan bobot prioritas kriteria.</p>
+                <a href="ahp.html">Buka AHP</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">📊</div>
+                <h3>Hasil TOPSIS</h3>
+                <p>Melihat hasil perhitungan dan peringkat gunung terbaik.</p>
+                <a href="hasil.html">Lihat Hasil</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">📝</div>
+                <h3>Penilaian Responden</h3>
+                <p>Membuka halaman pengisian penilaian alternatif gunung.</p>
+                <a href="penilaian.html">Lihat Penilaian</a>
+            </div>
+
+        </section>
+
+        <p id="pesan"></p>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+
+    <script>
+        async function periksaAdmin() {
+            const { data: { user }, error } =
+                await supabaseClient.auth.getUser();
+
+            if (error || !user) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            const { data: profil, error: errorProfil } =
+                await supabaseClient
+                    .from("admin_profiles")
+                    .select("username")
+                    .eq("user_id", user.id)
+                    .maybeSingle();
+
+            if (errorProfil || !profil) {
+                await supabaseClient.auth.signOut();
+                window.location.replace("login.html");
+                return;
+            }
+
+            document.getElementById("sapaan").textContent =
+                "Selamat datang, " + profil.username +
+                ". Anda berhasil masuk sebagai administrator.";
+        }
+
+        document.getElementById("tombolLogout")
+            .addEventListener("click", async function() {
+                const { error } = await supabaseClient.auth.signOut();
+
+                if (error) {
+                    document.getElementById("pesan").textContent =
+                        "Gagal keluar: " + error.message;
+                    return;
+                }
+
+                window.location.replace("login.html");
+            });
+
+        periksaAdmin();
+    </script>
+
+</body>
+</html>
