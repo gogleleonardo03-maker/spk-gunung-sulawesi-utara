@@ -1,0 +1,129 @@
+
+CREATE OR REPLACE FUNCTION public.kirim_penilaian(
+    p_nama_responden TEXT,
+    p_penilaian JSONB
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_id_responden INTEGER;
+    v_total_gunung INTEGER;
+    v_total_kriteria INTEGER;
+    v_total_diharapkan INTEGER;
+    v_total_dikirim INTEGER;
+BEGIN
+    -- Validasi nama responden
+    IF p_nama_responden IS NULL
+       OR LENGTH(TRIM(p_nama_responden)) < 2 THEN
+        RAISE EXCEPTION 'Nama responden minimal 2 karakter.';
+    END IF;
+
+    -- Validasi format penilaian
+    IF p_penilaian IS NULL
+       OR jsonb_typeof(p_penilaian) <> 'array' THEN
+        RAISE EXCEPTION 'Format penilaian tidak valid.';
+    END IF;
+
+    SELECT COUNT(*) INTO v_total_gunung
+    FROM public.gunung
+    WHERE status_aktif = TRUE;
+
+    SELECT COUNT(*) INTO v_total_kriteria
+    FROM public.kriteria;
+
+    v_total_diharapkan := v_total_gunung * v_total_kriteria;
+    v_total_dikirim := jsonb_array_length(p_penilaian);
+
+    IF v_total_dikirim <> v_total_diharapkan THEN
+        RAISE EXCEPTION 'Semua gunung dan kriteria wajib dinilai.';
+    END IF;
+
+    -- Memastikan tidak ada pasangan gunung-kriteria ganda
+    IF (
+        SELECT COUNT(DISTINCT (x.id_gunung, x.id_kriteria))
+        FROM jsonb_to_recordset(p_penilaian)
+        AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC)
+    ) <> v_total_diharapkan THEN
+        RAISE EXCEPTION 'Terdapat penilaian ganda atau tidak lengkap.';
+    END IF;
+
+    -- Memastikan semua kombinasi gunung dan kriteria terisi
+    IF EXISTS (
+        SELECT 1
+        FROM public.gunung g
+        CROSS JOIN public.kriteria k
+        LEFT JOIN jsonb_to_recordset(p_penilaian)
+        AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC)
+        ON x.id_gunung = g.id_gunung
+        AND x.id_kriteria = k.id_kriteria
+        WHERE g.status_aktif = TRUE
+        AND x.id_gunung IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Ada kriteria yang belum dinilai.';
+    END IF;
+
+    -- Validasi nilai dan ID
+    IF EXISTS (
+        SELECT 1
+        FROM jsonb_to_recordset(p_penilaian)
+        AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC)
+        LEFT JOIN public.gunung g
+            ON g.id_gunung = x.id_gunung
+            AND g.status_aktif = TRUE
+        LEFT JOIN public.kriteria k
+            ON k.id_kriteria = x.id_kriteria
+        WHERE g.id_gunung IS NULL
+           OR k.id_kriteria IS NULL
+           OR x.nilai IS NULL
+           OR (
+                k.kode_kriteria = 'C3'
+                AND x.nilai <= 0
+           )
+           OR (
+                k.kode_kriteria <> 'C3'
+                AND (
+                    x.nilai < 1
+                    OR x.nilai > 5
+                    OR x.nilai <> TRUNC(x.nilai)
+                )
+           )
+    ) THEN
+        RAISE EXCEPTION 'Nilai penilaian tidak valid.';
+    END IF;
+
+    -- Membuat data responden
+    INSERT INTO public.responden (nama_responden)
+    VALUES (TRIM(p_nama_responden))
+    RETURNING id_responden INTO v_id_responden;
+
+    -- Menyimpan seluruh penilaian
+    INSERT INTO public.penilaian (
+        id_responden,
+        id_gunung,
+        id_kriteria,
+        nilai
+    )
+    SELECT
+        v_id_responden,
+        x.id_gunung,
+        x.id_kriteria,
+        x.nilai
+    FROM jsonb_to_recordset(p_penilaian)
+    AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC);
+
+    RETURN jsonb_build_object(
+        'success', TRUE,
+        'message', 'Penilaian berhasil disimpan.',
+        'id_responden', v_id_responden,
+        'total_penilaian', v_total_dikirim
+    );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.kirim_penilaian(TEXT, JSONB) FROM PUBLIC;
+
+GRANT EXECUTE ON FUNCTION public.kirim_penilaian(TEXT, JSONB)
+TO anon, authenticated;
