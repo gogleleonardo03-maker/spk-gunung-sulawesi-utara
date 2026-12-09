@@ -301,7 +301,6 @@
                             <th>Nilai Preferensi</th>
                         </tr>
                     </thead>
-
                     <tbody id="tabelHasil"></tbody>
                 </table>
             </div>
@@ -324,7 +323,6 @@
                             <th>Bobot</th>
                         </tr>
                     </thead>
-
                     <tbody id="tabelBobot"></tbody>
                 </table>
             </div>
@@ -380,10 +378,6 @@ function formatAngka(nilai) {
     return Number(nilai).toFixed(6);
 }
 
-// Mengambil seluruh data penilaian.
-// id_responden digunakan untuk menghitung jumlah responden
-// tanpa membaca tabel responden secara langsung.
-
 async function ambilSemuaPenilaian() {
 
     const semuaData = [];
@@ -409,8 +403,6 @@ async function ambilSemuaPenilaian() {
     return semuaData;
 }
 
-// Memeriksa apakah pengguna merupakan administrator.
-
 async function periksaAdmin() {
 
     const { data: { user }, error } =
@@ -425,14 +417,10 @@ async function periksaAdmin() {
             .eq("user_id", user.id)
             .maybeSingle();
 
-    if (errorProfil) {
-        throw errorProfil;
-    }
+    if (errorProfil) throw errorProfil;
 
     return !!profil;
 }
-
-// Mengambil data yang dibutuhkan untuk TOPSIS.
 
 async function muatData() {
 
@@ -479,16 +467,12 @@ async function muatData() {
     }
 
     if (bobot.length !== kriteria.length) {
-        throw new Error(
-            "Bobot AHP belum lengkap. Pastikan semua kriteria memiliki bobot."
-        );
+        throw new Error("Bobot AHP belum lengkap.");
     }
 
     if (penilaian.length === 0) {
         throw new Error("Belum ada data penilaian responden.");
     }
-
-    // Menghitung jumlah responden unik dari tabel penilaian.
 
     const daftarResponden = new Set(
         penilaian
@@ -506,8 +490,6 @@ async function muatData() {
     };
 }
 
-// Proses perhitungan TOPSIS.
-
 function hitungTOPSIS(data) {
 
     const gunung = data.gunung;
@@ -520,9 +502,6 @@ function hitungTOPSIS(data) {
 
     const matriks = [];
     let totalPenilaian = 0;
-
-    // Menghitung rata-rata penilaian setiap gunung
-    // untuk masing-masing kriteria.
 
     for (let i = 0; i < n; i++) {
 
@@ -551,7 +530,7 @@ function hitungTOPSIS(data) {
             const rataRata = total / dataKriteria.length;
 
             if (!Number.isFinite(rataRata)) {
-                throw new Error("Terdapat nilai penilaian tidak valid.");
+                throw new Error("Nilai penilaian tidak valid.");
             }
 
             baris.push(rataRata);
@@ -560,8 +539,6 @@ function hitungTOPSIS(data) {
 
         matriks.push(baris);
     }
-
-    // Mengambil bobot berdasarkan id_kriteria.
 
     const bobotKriteria = kriteria.map(k => {
 
@@ -585,11 +562,7 @@ function hitungTOPSIS(data) {
         throw new Error("Total bobot AHP tidak valid.");
     }
 
-    // Normalisasi bobot agar total bobot = 1.
-
     const bobotNormal = bobotKriteria.map(b => b / totalBobot);
-
-    // Normalisasi matriks keputusan.
 
     const pembagi = [];
 
@@ -603,9 +576,7 @@ function hitungTOPSIS(data) {
         pembagi.push(Math.sqrt(jumlahKuadrat));
 
         if (pembagi[j] === 0) {
-            throw new Error(
-                "Normalisasi gagal karena semua nilai kriteria bernilai nol."
-            );
+            throw new Error("Normalisasi menghasilkan pembagi nol.");
         }
     }
 
@@ -613,14 +584,9 @@ function hitungTOPSIS(data) {
         baris.map((nilai,j) => nilai / pembagi[j])
     );
 
-    // Matriks normalisasi terbobot.
-
     const terbobot = normalisasi.map(baris =>
         baris.map((nilai,j) => nilai * bobotNormal[j])
     );
-
-    // Menentukan solusi ideal positif dan negatif.
-    // C3 adalah cost, sedangkan kriteria lainnya benefit.
 
     const idealPositif = [];
     const idealNegatif = [];
@@ -630,18 +596,13 @@ function hitungTOPSIS(data) {
         const kolom = terbobot.map(baris => baris[j]);
 
         if (kriteria[j].kode_kriteria === "C3") {
-
             idealPositif.push(Math.min(...kolom));
             idealNegatif.push(Math.max(...kolom));
-
         } else {
-
             idealPositif.push(Math.max(...kolom));
             idealNegatif.push(Math.min(...kolom));
         }
     }
-
-    // Menghitung jarak terhadap solusi ideal.
 
     hasilPerhitungan = gunung.map((g,i) => {
 
@@ -651,13 +612,11 @@ function hitungTOPSIS(data) {
         for (let j = 0; j < m; j++) {
 
             dPositif += Math.pow(
-                terbobot[i][j] - idealPositif[j],
-                2
+                terbobot[i][j] - idealPositif[j], 2
             );
 
             dNegatif += Math.pow(
-                terbobot[i][j] - idealNegatif[j],
-                2
+                terbobot[i][j] - idealNegatif[j], 2
             );
         }
 
@@ -674,13 +633,9 @@ function hitungTOPSIS(data) {
             id_gunung: g.id_gunung,
             nama_gunung: g.nama_gunung,
             lokasi: g.lokasi,
-            dPositif,
-            dNegatif,
             nilaiPreferensi: preferensi
         };
     });
-
-    // Mengurutkan nilai preferensi terbesar.
 
     hasilPerhitungan.sort(
         (a,b) => b.nilaiPreferensi - a.nilaiPreferensi
@@ -696,8 +651,6 @@ function hitungTOPSIS(data) {
         data.totalResponden
     );
 }
-
-// Menampilkan hasil perhitungan.
 
 function tampilkanHasil(
     hasil,
@@ -729,8 +682,6 @@ function tampilkanHasil(
     document.getElementById("totalPenilaian").textContent = totalPenilaian;
     document.getElementById("totalResponden").textContent = totalResponden;
 
-    // Tabel hasil.
-
     document.getElementById("tabelHasil").innerHTML =
         hasil.map((item,index) => `
             <tr class="${index === 0 ? "peringkat-1" : ""}">
@@ -740,8 +691,6 @@ function tampilkanHasil(
             </tr>
         `).join("");
 
-    // Grafik.
-
     document.getElementById("grafik").innerHTML =
         hasil.map((item,index) => `
             <div class="grafik-item">
@@ -749,7 +698,6 @@ function tampilkanHasil(
                     <span>${index + 1}. ${amanHTML(item.nama_gunung)}</span>
                     <span>${formatAngka(item.nilaiPreferensi)}</span>
                 </div>
-
                 <div class="grafik-latar">
                     <div class="grafik-isi"
                         style="width:${Math.max(0,Math.min(100,item.nilaiPreferensi*100))}%">
@@ -757,8 +705,6 @@ function tampilkanHasil(
                 </div>
             </div>
         `).join("");
-
-    // Tabel bobot.
 
     document.getElementById("tabelBobot").innerHTML =
         kriteria.map((k,i) => `
@@ -773,18 +719,10 @@ function tampilkanHasil(
     loading.classList.add("sembunyi");
 }
 
-// Menyimpan hasil TOPSIS ke Supabase.
-
 async function simpanHasilTOPSIS() {
 
-    if (!adminAktif) {
-        pesan.textContent =
-            "Hanya administrator yang dapat menyimpan hasil.";
-        return;
-    }
-
-    if (hasilPerhitungan.length === 0) {
-        pesan.textContent = "Belum ada hasil perhitungan.";
+    if (!adminAktif || hasilPerhitungan.length === 0) {
+        pesan.textContent = "Akses admin atau hasil perhitungan tidak tersedia.";
         return;
     }
 
@@ -794,18 +732,11 @@ async function simpanHasilTOPSIS() {
 
     try {
 
-        // Memeriksa kembali sesi admin.
-
         const { data: { user }, error: authError } =
             await supabaseClient.auth.getUser();
 
         if (authError) throw authError;
-
-        if (!user) {
-            throw new Error(
-                "Sesi admin sudah berakhir. Silakan login kembali."
-            );
-        }
+        if (!user) throw new Error("Silakan login kembali.");
 
         const { data: profil, error: profilError } =
             await supabaseClient
@@ -815,12 +746,7 @@ async function simpanHasilTOPSIS() {
                 .maybeSingle();
 
         if (profilError) throw profilError;
-
-        if (!profil) {
-            throw new Error(
-                "Akun tidak memiliki hak administrator."
-            );
-        }
+        if (!profil) throw new Error("Akun bukan administrator.");
 
         const dataSimpan = hasilPerhitungan.map((item,index) => ({
             id_gunung: item.id_gunung,
@@ -838,9 +764,8 @@ async function simpanHasilTOPSIS() {
         if (error) throw error;
 
         pesan.textContent =
-            "Berhasil! Hasil TOPSIS terbaru untuk " +
-            dataSimpan.length +
-            " gunung sudah disimpan ke Supabase.";
+            "Berhasil! " + dataSimpan.length +
+            " hasil perangkingan TOPSIS telah disimpan ke Supabase.";
 
     } catch (error) {
 
@@ -854,12 +779,7 @@ async function simpanHasilTOPSIS() {
     }
 }
 
-tombolSimpan.addEventListener(
-    "click",
-    simpanHasilTOPSIS
-);
-
-// Menjalankan aplikasi.
+tombolSimpan.addEventListener("click", simpanHasilTOPSIS);
 
 async function mulai() {
 
@@ -883,7 +803,6 @@ async function mulai() {
 
         pesan.textContent =
             "Periksa data Supabase dan koneksi database.";
-
     }
 }
 
