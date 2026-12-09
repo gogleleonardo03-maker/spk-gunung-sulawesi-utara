@@ -1,129 +1,455 @@
 
-CREATE OR REPLACE FUNCTION public.kirim_penilaian(
-    p_nama_responden TEXT,
-    p_penilaian JSONB
-)
-RETURNS JSONB
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-    v_id_responden INTEGER;
-    v_total_gunung INTEGER;
-    v_total_kriteria INTEGER;
-    v_total_diharapkan INTEGER;
-    v_total_dikirim INTEGER;
-BEGIN
-    -- Validasi nama responden
-    IF p_nama_responden IS NULL
-       OR LENGTH(TRIM(p_nama_responden)) < 2 THEN
-        RAISE EXCEPTION 'Nama responden minimal 2 karakter.';
-    END IF;
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penilaian Gunung - SPK Gunung Sulawesi Utara</title>
 
-    -- Validasi format penilaian
-    IF p_penilaian IS NULL
-       OR jsonb_typeof(p_penilaian) <> 'array' THEN
-        RAISE EXCEPTION 'Format penilaian tidak valid.';
-    END IF;
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 
-    SELECT COUNT(*) INTO v_total_gunung
-    FROM public.gunung
-    WHERE status_aktif = TRUE;
+    <style>
+        :root {
+            --blue: #83b9c5;
+            --green: #78a995;
+            --forest: #28594d;
+            --cream: #f3faf5;
+            --dark: #24483f;
+        }
 
-    SELECT COUNT(*) INTO v_total_kriteria
-    FROM public.kriteria;
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    v_total_diharapkan := v_total_gunung * v_total_kriteria;
-    v_total_dikirim := jsonb_array_length(p_penilaian);
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
 
-    IF v_total_dikirim <> v_total_diharapkan THEN
-        RAISE EXCEPTION 'Semua gunung dan kriteria wajib dinilai.';
-    END IF;
+        header {
+            background: white;
+            padding: 18px 8%;
+            box-shadow: 0 3px 15px rgba(40,89,77,.08);
+        }
 
-    -- Memastikan tidak ada pasangan gunung-kriteria ganda
-    IF (
-        SELECT COUNT(DISTINCT (x.id_gunung, x.id_kriteria))
-        FROM jsonb_to_recordset(p_penilaian)
-        AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC)
-    ) <> v_total_diharapkan THEN
-        RAISE EXCEPTION 'Terdapat penilaian ganda atau tidak lengkap.';
-    END IF;
+        .logo {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--forest);
+        }
 
-    -- Memastikan semua kombinasi gunung dan kriteria terisi
-    IF EXISTS (
-        SELECT 1
-        FROM public.gunung g
-        CROSS JOIN public.kriteria k
-        LEFT JOIN jsonb_to_recordset(p_penilaian)
-        AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC)
-        ON x.id_gunung = g.id_gunung
-        AND x.id_kriteria = k.id_kriteria
-        WHERE g.status_aktif = TRUE
-        AND x.id_gunung IS NULL
-    ) THEN
-        RAISE EXCEPTION 'Ada kriteria yang belum dinilai.';
-    END IF;
+        .logo span {
+            color: var(--blue);
+        }
 
-    -- Validasi nilai dan ID
-    IF EXISTS (
-        SELECT 1
-        FROM jsonb_to_recordset(p_penilaian)
-        AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC)
-        LEFT JOIN public.gunung g
-            ON g.id_gunung = x.id_gunung
-            AND g.status_aktif = TRUE
-        LEFT JOIN public.kriteria k
-            ON k.id_kriteria = x.id_kriteria
-        WHERE g.id_gunung IS NULL
-           OR k.id_kriteria IS NULL
-           OR x.nilai IS NULL
-           OR (
-                k.kode_kriteria = 'C3'
-                AND x.nilai <= 0
-           )
-           OR (
-                k.kode_kriteria <> 'C3'
-                AND (
-                    x.nilai < 1
-                    OR x.nilai > 5
-                    OR x.nilai <> TRUNC(x.nilai)
-                )
-           )
-    ) THEN
-        RAISE EXCEPTION 'Nilai penilaian tidak valid.';
-    END IF;
+        header a {
+            text-decoration: none;
+        }
 
-    -- Membuat data responden
-    INSERT INTO public.responden (nama_responden)
-    VALUES (TRIM(p_nama_responden))
-    RETURNING id_responden INTO v_id_responden;
+        main {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
 
-    -- Menyimpan seluruh penilaian
-    INSERT INTO public.penilaian (
-        id_responden,
-        id_gunung,
-        id_kriteria,
-        nilai
-    )
-    SELECT
-        v_id_responden,
-        x.id_gunung,
-        x.id_kriteria,
-        x.nilai
-    FROM jsonb_to_recordset(p_penilaian)
-    AS x(id_gunung INTEGER, id_kriteria INTEGER, nilai NUMERIC);
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
 
-    RETURN jsonb_build_object(
-        'success', TRUE,
-        'message', 'Penilaian berhasil disimpan.',
-        'id_responden', v_id_responden,
-        'total_penilaian', v_total_dikirim
+        .heading h1 {
+            color: var(--forest);
+            font-family: 'Quicksand', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #668078;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(40,89,77,.07);
+        }
+
+        label {
+            display: block;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbded5;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--blue);
+            border-color: var(--blue);
+        }
+
+        .mountain-title {
+            color: var(--forest);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .assessment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            margin-bottom: 5px;
+        }
+
+        .field small {
+            display: block;
+            color: #71877e;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            border: none;
+            border-radius: 30px;
+            padding: 15px;
+            background: var(--forest);
+            color: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .submit-btn:hover {
+            background: var(--green);
+        }
+
+        .submit-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #status {
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        #status.success {
+            display: block;
+            background: #e2f4e8;
+            color: #24633d;
+        }
+
+        #status.error {
+            display: block;
+            background: #fde8e8;
+            color: #9b2929;
+        }
+
+        #status.info {
+            display: block;
+            background: #e6f2f5;
+            color: #28594d;
+        }
+
+        .note {
+            color: #71877e;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: var(--forest);
+            color: white;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            main {
+                margin-top: 25px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <div class="logo">GUNUNG<span>SULUT</span></div>
+    </a>
+</header>
+
+<main>
+    <div class="heading">
+        <h1>Form Penilaian Gunung</h1>
+        <p>Berikan penilaian berdasarkan enam kriteria yang tersedia.</p>
+    </div>
+
+    <div id="status"></div>
+
+    <form id="form-penilaian">
+
+        <div class="panel">
+            <label for="nama-responden">Nama Responden</label>
+            <input
+                type="text"
+                id="nama-responden"
+                minlength="2"
+                maxlength="150"
+                placeholder="Masukkan nama Anda"
+                required
+            >
+            <p class="note">
+                Penilaian Anda akan digunakan sebagai data dalam
+                Sistem Pendukung Keputusan AHP–TOPSIS.
+            </p>
+        </div>
+
+        <div id="daftar-penilaian"></div>
+
+        <div class="panel">
+            <button type="submit" id="tombol-kirim" class="submit-btn">
+                Kirim Seluruh Penilaian
+            </button>
+
+            <p class="note">
+                Pastikan seluruh kriteria pada setiap gunung sudah dinilai
+                sebelum mengirimkan penilaian.
+            </p>
+        </div>
+
+    </form>
+</main>
+
+<footer>
+    <p>SPK Gunung Sulawesi Utara</p>
+    <p>Metode Analytical Hierarchy Process dan TOPSIS</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+let daftarGunung = [];
+let daftarKriteria = [];
+
+const form = document.getElementById("form-penilaian");
+const statusElement = document.getElementById("status");
+const daftarElement = document.getElementById("daftar-penilaian");
+const tombolKirim = document.getElementById("tombol-kirim");
+
+function tampilkanStatus(pesan, jenis) {
+    statusElement.textContent = pesan;
+    statusElement.className = jenis;
+}
+
+async function muatData() {
+    try {
+        const [hasilGunung, hasilKriteria] = await Promise.all([
+            window.supabaseClient
+                .from("gunung")
+                .select("id_gunung, nama_gunung, lokasi")
+                .eq("status_aktif", true)
+                .order("id_gunung"),
+
+            window.supabaseClient
+                .from("kriteria")
+                .select("id_kriteria, kode_kriteria, nama_kriteria, jenis")
+                .order("id_kriteria")
+        ]);
+
+        if (hasilGunung.error) throw hasilGunung.error;
+        if (hasilKriteria.error) throw hasilKriteria.error;
+
+        daftarGunung = hasilGunung.data;
+        daftarKriteria = hasilKriteria.data;
+
+        if (!daftarGunung.length || !daftarKriteria.length) {
+            throw new Error("Data gunung atau kriteria belum tersedia.");
+        }
+
+        tampilkanForm();
+
+    } catch (error) {
+        tampilkanStatus(
+            "Gagal memuat data: " + error.message,
+            "error"
+        );
+
+        tombolKirim.disabled = true;
+    }
+}
+
+function tampilkanForm() {
+    daftarElement.innerHTML = "";
+
+    daftarGunung.forEach(gunung => {
+        const panel = document.createElement("section");
+        panel.className = "panel";
+
+        const judul = document.createElement("h2");
+        judul.className = "mountain-title";
+        judul.textContent = gunung.nama_gunung;
+
+        const lokasi = document.createElement("p");
+        lokasi.className = "note";
+        lokasi.textContent = "📍 " + (gunung.lokasi || "Sulawesi Utara");
+
+        const grid = document.createElement("div");
+        grid.className = "assessment-grid";
+
+        daftarKriteria.forEach(kriteria => {
+            const field = document.createElement("div");
+            field.className = "field";
+
+            const label = document.createElement("label");
+            label.textContent =
+                kriteria.kode_kriteria + " - " + kriteria.nama_kriteria;
+
+            const input = document.createElement(
+                kriteria.kode_kriteria === "C3" ? "input" : "select"
+            );
+
+            input.required = true;
+            input.dataset.gunung = gunung.id_gunung;
+            input.dataset.kriteria = kriteria.id_kriteria;
+
+            if (kriteria.kode_kriteria === "C3") {
+                input.type = "number";
+                input.min = "1";
+                input.step = "1";
+                input.placeholder = "Contoh: 50000";
+
+                const petunjuk = document.createElement("small");
+                petunjuk.textContent = "Masukkan biaya dalam rupiah.";
+
+                field.append(label, input, petunjuk);
+
+            } else {
+                const pilihanAwal = document.createElement("option");
+                pilihanAwal.value = "";
+                pilihanAwal.textContent = "Pilih nilai 1–5";
+                input.appendChild(pilihanAwal);
+
+                for (let nilai = 1; nilai <= 5; nilai++) {
+                    const pilihan = document.createElement("option");
+                    pilihan.value = nilai;
+                    pilihan.textContent = nilai;
+                    input.appendChild(pilihan);
+                }
+
+                field.append(label, input);
+            }
+
+            grid.appendChild(field);
+        });
+
+        panel.append(judul, lokasi, grid);
+        daftarElement.appendChild(panel);
+    });
+
+    tombolKirim.disabled = false;
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const nama = document.getElementById("nama-responden").value.trim();
+
+    const seluruhInput = daftarElement.querySelectorAll(
+        "input[data-gunung], select[data-gunung]"
     );
-END;
-$$;
 
-REVOKE ALL ON FUNCTION public.kirim_penilaian(TEXT, JSONB) FROM PUBLIC;
+    const penilaian = [];
 
-GRANT EXECUTE ON FUNCTION public.kirim_penilaian(TEXT, JSONB)
-TO anon, authenticated;
+    seluruhInput.forEach(input => {
+        penilaian.push({
+            id_gunung: Number(input.dataset.gunung),
+            id_kriteria: Number(input.dataset.kriteria),
+            nilai: Number(input.value)
+        });
+    });
+
+    if (penilaian.length !== daftarGunung.length * daftarKriteria.length) {
+        tampilkanStatus(
+            "Jumlah penilaian belum lengkap.",
+            "error"
+        );
+        return;
+    }
+
+    tombolKirim.disabled = true;
+    tombolKirim.textContent = "Menyimpan penilaian...";
+
+    tampilkanStatus(
+        "Sedang mengirim penilaian ke database...",
+        "info"
+    );
+
+    try {
+        const { data, error } = await window.supabaseClient.rpc(
+            "kirim_penilaian",
+            {
+                p_nama_responden: nama,
+                p_penilaian: penilaian
+            }
+        );
+
+        if (error) throw error;
+
+        tampilkanStatus(
+            "Berhasil! " + data.message +
+            " Total " + data.total_penilaian +
+            " penilaian tersimpan. Terima kasih telah berpartisipasi.",
+            "success"
+        );
+
+        form.reset();
+
+    } catch (error) {
+        tampilkanStatus(
+            "Penilaian gagal disimpan: " + error.message,
+            "error"
+        );
+
+    } finally {
+        tombolKirim.disabled = false;
+        tombolKirim.textContent = "Kirim Seluruh Penilaian";
+    }
+});
+
+muatData();
+</script>
+
+</body>
+</html>
