@@ -154,18 +154,20 @@
         }
 
         .mountain-image {
-            height: 180px;
+            height: 200px;
             background: linear-gradient(135deg, var(--blue), var(--green));
             display: flex;
             justify-content: center;
             align-items: center;
             font-size: 55px;
+            overflow: hidden;
         }
 
         .mountain-image img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
         }
 
         .mountain-info {
@@ -350,11 +352,20 @@ async function tampilkanGunung() {
 
             if (gunung.foto) {
                 const img = document.createElement("img");
-                img.src = gunung.foto;
+
+                // Menggunakan file JPEG yang berada di folder utama repository.
+                const namaFoto = gunung.foto
+                    .split("/")
+                    .pop()
+                    .replace(/\.jpg$/i, ".jpeg");
+
+                img.src = namaFoto;
                 img.alt = gunung.nama_gunung;
+
                 img.onerror = function() {
                     gambar.innerHTML = "⛰️";
                 };
+
                 gambar.appendChild(img);
             } else {
                 gambar.textContent = "⛰️";
