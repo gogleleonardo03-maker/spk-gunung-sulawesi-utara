@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perhitungan AHP - Gunung Sulut</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,sans-serif;background:#f3faf5;color:#28594d}
+header{background:#28594d;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;font-weight:700}
+main{max-width:1050px;margin:35px auto;padding:0 18px}
+h1{font-family:Quicksand,sans-serif;margin-bottom:10px}
+.subtitle{color:#71847c;margin-bottom:25px}
+.panel{background:white;padding:24px;border-radius:16px;margin-bottom:22px;box-shadow:0 5px 20px #28594d12}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #e5eee8}
+th{background:#eaf4ed}
+select{padding:9px;border:1px solid #cbded4;border-radius:8px;max-width:100%;font:inherit}
+button{padding:12px 20px;background:#28594d;color:white;border:0;border-radius:9px;font-weight:800;cursor:pointer;margin:8px 5px 8px 0}
+button:disabled{opacity:.6;cursor:not-allowed}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:20px}
+.result div{background:#edf6ef;padding:18px;border-radius:12px}
+.result strong{display:block;font-size:21px;margin-top:6px}
+#pesan{margin-top:15px;font-weight:700}
+@media(max-width:600px){.panel{padding:14px;overflow-x:auto}table{min-width:580px}}
+</style>
+</head>
+
+<body>
+<header>
+    <h2>GUNUNG SULUT | AHP</h2>
+    <a href="admin.html">← Dashboard</a>
+</header>
+
+<main>
+    <h1>Perhitungan AHP</h1>
+    <p class="subtitle">Perbandingan berpasangan dan pembobotan kriteria.</p>
+
+    <section class="panel">
+        <h2>Perbandingan Berpasangan</h2>
+        <p>Pilih nilai tingkat kepentingan berdasarkan skala Saaty.</p>
+
+        <div id="tabelPerbandingan">Memuat kriteria...</div>
+
+        <button id="hitung">Hitung AHP</button>
+        <button id="simpan" disabled>Simpan Bobot AHP</button>
+        <p id="pesan"></p>
+    </section>
+
+    <section class="panel">
+        <h2>Hasil Bobot dan Konsistensi</h2>
+        <div id="hasil">Belum ada perhitungan.</div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+let kriteria = [];
+let bobotBaru = [];
+let hasilValid = false;
+
+const skala = [
+    {v:1,t:"1 - Sama penting"},
+    {v:2,t:"2 - Di antara 1 dan 3"},
+    {v:3,t:"3 - Sedikit lebih penting"},
+    {v:4,t:"4 - Di antara 3 dan 5"},
+    {v:5,t:"5 - Lebih penting"},
+    {v:6,t:"6 - Di antara 5 dan 7"},
+    {v:7,t:"7 - Sangat lebih penting"},
+    {v:8,t:"8 - Di antara 7 dan 9"},
+    {v:9,t:"9 - Mutlak lebih penting"}
+];
+
+async function periksaAdmin(){
+    const {data:{user},error}=await supabaseClient.auth.getUser();
+
+    if(error || !user){
+        window.location.replace("login.html");
+        return false;
+    }
+
+    const {data:profil,error:errorProfil}=await supabaseClient
+        .from("admin_profiles")
+        .select("username")
+        .eq("user_id",user.id)
+        .maybeSingle();
+
+    if(errorProfil || !profil){
+        await supabaseClient.auth.signOut();
+        window.location.replace("login.html");
+        return false;
+    }
+
+    return true;
+}
+
+async function muatKriteria(){
+    const {data,error}=await supabaseClient
+        .from("kriteria")
+        .select("*")
+        .order("kode_kriteria");
+
+    if(error) throw error;
+
+    kriteria=data || [];
+
+    if(kriteria.length!==6){
+        throw new Error("Jumlah kriteria tidak sesuai. Sistem mengharapkan 6 kriteria.");
+    }
+
+    const {data:lama,error:errorLama}=await supabaseClient
+        .from("perbandingan_ahp")
+        .select("*");
+
+    if(errorLama) throw errorLama;
+
+    const nilaiLama=lama || [];
+    let html='<table><thead><tr><th>Kriteria 1</th><th>Kriteria 2</th><th>Nilai</th></tr></thead><tbody>';
+
+    for(let i=0;i<kriteria.length;i++){
+        for(let j=i+1;j<kriteria.length;j++){
+            const a=kriteria[i];
+            const b=kriteria[j];
+
+            const lamaItem=nilaiLama.find(x=>
+                Number(x.id_kriteria_1)===Number(a.id_kriteria) &&
+                Number(x.id_kriteria_2)===Number(b.id_kriteria)
+            );
+
+            const nilai=lamaItem ? Number(lamaItem.nilai) : 1;
+
+            html+=`
+            <tr>
+                <td>${a.nama_kriteria}</td>
+                <td>${b.nama_kriteria}</td>
+                <td>
+                    <select class="nilai" data-i="${i}" data-j="${j}">
+                        ${skala.map(s=>`
+                            <option value="${s.v}" ${nilai===s.v?"selected":""}>
+                                ${s.t}
+                            </option>
+                        `).join("")}
+                    </select>
+                </td>
+            </tr>`;
+        }
+    }
+
+    html+='</tbody></table>';
+    document.getElementById("tabelPerbandingan").innerHTML=html;
+}
+
+function hitungAHP(){
+    const n=kriteria.length;
+    const matriks=Array.from({length:n},(_,i)=>
+        Array.from({length:n},(_,j)=>i===j?1:0)
+    );
+
+    document.querySelectorAll(".nilai").forEach(el=>{
+        const i=Number(el.dataset.i);
+        const j=Number(el.dataset.j);
+        const v=Number(el.value);
+        matriks[i][j]=v;
+        matriks[j][i]=1/v;
+    });
+
+    const jumlahKolom=Array(n).fill(0);
+
+    for(let j=0;j<n;j++){
+        for(let i=0;i<n;i++){
+            jumlahKolom[j]+=matriks[i][j];
+        }
+    }
+
+    const normalisasi=matriks.map(row=>
+        row.map((v,j)=>v/jumlahKolom[j])
+    );
+
+    bobotBaru=normalisasi.map(row=>
+        row.reduce((a,b)=>a+b,0)/n
+    );
+
+    const hasilKali=matriks.map(row=>
+        row.reduce((total,v,j)=>total+v*bobotBaru[j],0)
+    );
+
+    const lambda=hasilKali.reduce((total,v,i)=>
+        total+v/bobotBaru[i],0
+    )/n;
+
+    const CI=(lambda-n)/(n-1);
+    const RI=1.24;
+    const CR=CI/RI;
+
+    hasilValid=Number.isFinite(CR);
+    document.getElementById("simpan").disabled=!hasilValid;
+
+    let html='<table><thead><tr><th>Kriteria</th><th>Bobot Prioritas</th></tr></thead><tbody>';
+
+    kriteria.forEach((k,i)=>{
+        html+=`<tr><td>${k.nama_kriteria}</td><td>${bobotBaru[i].toFixed(8)}</td></tr>`;
+    });
+
+    html+='</tbody></table>';
+
+    html+=`
+    <div class="result">
+        <div>Lambda Maksimum<strong>${lambda.toFixed(6)}</strong></div>
+        <div>Consistency Index (CI)<strong>${CI.toFixed(6)}</strong></div>
+        <div>Consistency Ratio (CR)<strong>${CR.toFixed(6)}</strong></div>
+        <div>Status Konsistensi<strong>${CR<=0.10?"KONSISTEN":"TIDAK KONSISTEN"}</strong></div>
+    </div>`;
+
+    document.getElementById("hasil").innerHTML=html;
+
+    document.getElementById("pesan").textContent=
+        CR<=0.10
+        ?"Perbandingan konsisten. Bobot dapat disimpan."
+        :"Perbandingan belum konsisten. Perbaiki nilai perbandingan terlebih dahulu.";
+    
+    document.getElementById("simpan").disabled=CR>0.10;
+    hasilValid=CR<=0.10;
+}
+
+async function simpanAHP(){
+    if(!hasilValid || bobotBaru.length!==kriteria.length){
+        alert("Hitung AHP dan pastikan CR tidak lebih dari 0,10.");
+        return;
+    }
+
+    const tombol=document.getElementById("simpan");
+    tombol.disabled=true;
+
+    try{
+        const baris=[];
+
+        for(let i=0;i<kriteria.length;i++){
+            for(let j=i+1;j<kriteria.length;j++){
+                baris.push({
+                    id_kriteria_1:kriteria[i].id_kriteria,
+                    id_kriteria_2:kriteria[j].id_kriteria,
+                    nilai:Number(document.querySelector(
+                        `.nilai[data-i="${i}"][data-j="${j}"]`
+                    ).value)
+                });
+            }
+        }
+
+        const {error:errorBanding}=await supabaseClient
+            .from("perbandingan_ahp")
+            .upsert(baris,{
+                onConflict:"id_kriteria_1,id_kriteria_2"
+            });
+
+        if(errorBanding) throw errorBanding;
+
+        for(let i=0;i<kriteria.length;i++){
+            const {error}=await supabaseClient
+                .from("bobot_ahp")
+                .upsert({
+                    id_kriteria:kriteria[i].id_kriteria,
+                    bobot:bobotBaru[i]
+                },{
+                    onConflict:"id_kriteria"
+                });
+
+            if(error) throw error;
+        }
+
+        document.getElementById("pesan").textContent=
+            "Bobot AHP berhasil disimpan ke Supabase.";
+
+    }catch(error){
+        document.getElementById("pesan").textContent=
+            "Gagal menyimpan: "+error.message;
+    }finally{
+        tombol.disabled=false;
+    }
+}
+
+document.getElementById("hitung").addEventListener("click",hitungAHP);
+document.getElementById("simpan").addEventListener("click",simpanAHP);
+
+(async()=>{
+    try{
+        const boleh=await periksaAdmin();
+        if(!boleh) return;
+        await muatKriteria();
+    }catch(error){
+        document.getElementById("tabelPerbandingan").textContent=
+            "Gagal memuat data: "+error.message;
+    }
+})();
+</script>
+</body>
+</html>
