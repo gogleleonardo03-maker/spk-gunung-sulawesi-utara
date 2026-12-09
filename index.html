@@ -5,99 +5,421 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPK Gunung Sulawesi Utara</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --blue: #83b9c5;
+            --green: #78a995;
+            --forest: #28594d;
+            --cream: #f3faf5;
+            --dark: #24483f;
+            --white: #ffffff;
+        }
+
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3faf5;
-            color: #28594d;
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         header {
-            background: #28594d;
-            color: white;
-            padding: 22px 8%;
+            background: rgba(255,255,255,.95);
+            padding: 18px 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 3px 15px rgba(40,89,77,.08);
         }
 
-        header h2 {
-            margin: 0;
+        .logo {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--forest);
         }
 
-        main {
-            max-width: 900px;
-            margin: 70px auto;
-            padding: 25px;
-            text-align: center;
+        .logo span {
+            color: var(--blue);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--forest);
+            margin-left: 24px;
+            font-weight: 700;
+        }
+
+        nav a:hover {
+            color: var(--green);
         }
 
         .hero {
-            background: white;
-            padding: 45px 25px;
-            border-radius: 18px;
-            box-shadow: 0 5px 20px #00000010;
+            min-height: 480px;
+            padding: 100px 8%;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg, rgba(28,75,62,.88), rgba(40,89,77,.45)),
+                url('https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1800&q=85')
+                center/cover;
+            color: white;
         }
 
-        h1 {
-            color: #28594d;
-            font-size: 32px;
+        .hero-content {
+            max-width: 650px;
         }
 
-        p {
+        .hero h1 {
+            font-family: 'Quicksand', sans-serif;
+            font-size: clamp(35px, 5vw, 58px);
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 17px;
             line-height: 1.8;
+            margin-bottom: 30px;
         }
 
-        .button {
+        .btn {
             display: inline-block;
-            margin-top: 20px;
-            padding: 13px 25px;
-            background: #78a995;
+            padding: 13px 27px;
+            background: var(--blue);
             color: white;
             text-decoration: none;
-            border-radius: 9px;
+            border-radius: 30px;
+            font-weight: 800;
+            transition: .3s;
+        }
+
+        .btn:hover {
+            background: var(--green);
+            transform: translateY(-3px);
+        }
+
+        section {
+            padding: 75px 8%;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 32px;
+            color: var(--forest);
+            margin-bottom: 10px;
+        }
+
+        .section-heading p {
+            color: #668078;
+        }
+
+        .mountain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .mountain-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(40,89,77,.09);
+            transition: .3s;
+        }
+
+        .mountain-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 12px 28px rgba(40,89,77,.15);
+        }
+
+        .mountain-image {
+            height: 180px;
+            background: linear-gradient(135deg, var(--blue), var(--green));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 55px;
+        }
+
+        .mountain-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mountain-info {
+            padding: 22px;
+        }
+
+        .mountain-info h3 {
+            color: var(--forest);
+            font-family: 'Quicksand', sans-serif;
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .location {
+            color: #6c9888;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #687d75;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .criteria {
+            background: #e6f2ec;
+        }
+
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .criteria-item {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(40,89,77,.06);
+        }
+
+        .criteria-item .symbol {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .criteria-item h3 {
+            font-size: 17px;
+            color: var(--forest);
         }
 
         footer {
+            background: var(--forest);
+            color: white;
+            text-align: center;
+            padding: 28px 15px;
+            line-height: 1.8;
+        }
+
+        .status {
             text-align: center;
             padding: 20px;
+            color: #668078;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                padding: 15px 5%;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            nav a {
+                margin: 0 8px;
+                font-size: 14px;
+            }
+
+            .hero {
+                padding: 75px 7%;
+            }
+
+            section {
+                padding: 55px 6%;
+            }
         }
     </style>
 </head>
+
 <body>
 
 <header>
-    <h2>GUNUNG SULUT</h2>
+    <div class="logo">GUNUNG<span>SULUT</span></div>
+
+    <nav>
+        <a href="#beranda">Beranda</a>
+        <a href="#gunung">Daftar Gunung</a>
+        <a href="#kriteria">Kriteria</a>
+    </nav>
 </header>
 
 <main>
-    <section class="hero">
-        <h1>Sistem Pendukung Keputusan Pemilihan Gunung Terbaik di Sulawesi Utara</h1>
+    <section class="hero" id="beranda">
+        <div class="hero-content">
+            <h1>Jelajahi Keindahan Gunung Sulawesi Utara</h1>
 
-        <p>
-            Website ini merupakan proyek Sistem Pendukung Keputusan
-            menggunakan metode Analytical Hierarchy Process (AHP)
-            dan Technique for Order Preference by Similarity to
-            Ideal Solution (TOPSIS).
-        </p>
+            <p>
+                Temukan dan kenali keindahan pegunungan Sulawesi Utara.
+                Website ini menggunakan metode AHP dan TOPSIS untuk
+                membantu menentukan rekomendasi gunung terbaik.
+            </p>
 
-        <p>
-            Sistem dirancang untuk membantu menentukan alternatif
-            gunung terbaik berdasarkan enam kriteria penilaian.
-        </p>
+            <a href="#gunung" class="btn">Jelajahi Gunung</a>
+        </div>
+    </section>
 
-        <a class="button"
-           href="https://github.com/">
-           Repository GitHub
-        </a>
+    <section id="gunung">
+        <div class="section-heading">
+            <h2>Daftar Gunung</h2>
+            <p>Kenali berbagai gunung yang menjadi alternatif penilaian.</p>
+        </div>
+
+        <div id="status" class="status">
+            Mengambil data gunung dari database...
+        </div>
+
+        <div id="daftar-gunung" class="mountain-grid"></div>
+    </section>
+
+    <section class="criteria" id="kriteria">
+        <div class="section-heading">
+            <h2>Kriteria Penilaian</h2>
+            <p>Enam kriteria yang digunakan dalam perhitungan AHP–TOPSIS.</p>
+        </div>
+
+        <div id="daftar-kriteria" class="criteria-grid">
+            <div class="status">Memuat kriteria...</div>
+        </div>
     </section>
 </main>
 
 <footer>
-    © 2026 SPK Gunung Sulawesi Utara
+    <p><strong>SPK Gunung Sulawesi Utara</strong></p>
+    <p>Sistem Pendukung Keputusan menggunakan metode AHP dan TOPSIS.</p>
+    <p>© 2026 SPK Gunung Sulawesi Utara</p>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+async function tampilkanGunung() {
+    const status = document.getElementById("status");
+    const daftar = document.getElementById("daftar-gunung");
+
+    try {
+        const { data, error } = await window.supabaseClient
+            .from("gunung")
+            .select("id_gunung, nama_gunung, lokasi, deskripsi, foto")
+            .eq("status_aktif", true)
+            .order("id_gunung");
+
+        if (error) throw error;
+
+        daftar.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            status.textContent = "Belum ada data gunung.";
+            return;
+        }
+
+        status.textContent = data.length + " gunung berhasil dimuat.";
+
+        data.forEach(gunung => {
+            const kartu = document.createElement("article");
+            kartu.className = "mountain-card";
+
+            const gambar = document.createElement("div");
+            gambar.className = "mountain-image";
+
+            if (gunung.foto) {
+                const img = document.createElement("img");
+                img.src = gunung.foto;
+                img.alt = gunung.nama_gunung;
+                img.onerror = function() {
+                    gambar.innerHTML = "⛰️";
+                };
+                gambar.appendChild(img);
+            } else {
+                gambar.textContent = "⛰️";
+            }
+
+            const info = document.createElement("div");
+            info.className = "mountain-info";
+
+            const nama = document.createElement("h3");
+            nama.textContent = gunung.nama_gunung;
+
+            const lokasi = document.createElement("div");
+            lokasi.className = "location";
+            lokasi.textContent = "📍 " + (gunung.lokasi || "Sulawesi Utara");
+
+            const deskripsi = document.createElement("p");
+            deskripsi.className = "description";
+            deskripsi.textContent = gunung.deskripsi || "Belum ada deskripsi.";
+
+            info.append(nama, lokasi, deskripsi);
+            kartu.append(gambar, info);
+            daftar.appendChild(kartu);
+        });
+
+    } catch (error) {
+        status.textContent = "Gagal mengambil data gunung: " + error.message;
+    }
+}
+
+async function tampilkanKriteria() {
+    const daftar = document.getElementById("daftar-kriteria");
+
+    try {
+        const { data, error } = await window.supabaseClient
+            .from("kriteria")
+            .select("kode_kriteria, nama_kriteria")
+            .order("id_kriteria");
+
+        if (error) throw error;
+
+        daftar.innerHTML = "";
+
+        data.forEach((kriteria, index) => {
+            const item = document.createElement("div");
+            item.className = "criteria-item";
+
+            const simbol = document.createElement("div");
+            simbol.className = "symbol";
+            simbol.textContent = ["🌄", "🥾", "💰", "🧭", "🏕️", "🛡️"][index] || "⛰️";
+
+            const nama = document.createElement("h3");
+            nama.textContent = kriteria.kode_kriteria + " - " + kriteria.nama_kriteria;
+
+            item.append(simbol, nama);
+            daftar.appendChild(item);
+        });
+
+    } catch (error) {
+        daftar.textContent = "Gagal mengambil data kriteria: " + error.message;
+    }
+}
+
+tampilkanGunung();
+tampilkanKriteria();
+</script>
 
 </body>
 </html>
